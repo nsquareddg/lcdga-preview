@@ -827,3 +827,20 @@ a.sp-logo:hover{border-color:var(--sky)}
 .ace-callout .btn-red:hover,.ace-callout .btn-red:focus-visible{background:#0190cf;color:#0b1a2e;border-color:#017fb8}
 .ace-callout .btn-red:focus-visible{outline:3px solid #0b1a2e;outline-offset:2px}
 .ace-callout .ico{background:#019de0;color:#0b1a2e}
+/* ---- batch 4 ---- */
+/* t88u: traced Bigfoot. Figure walks left; subtle stride bob (two bobs per stride cycle, with a slight sway). */
+.bf-walker{width:100px;height:137px}
+.bf-body{transform-origin:50% 100%}
+.bf-walker.go .bf-body{animation:bf-stride .95s ease-in-out infinite}
+@keyframes bf-stride{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-4px) rotate(-1.2deg)}50%{transform:translateY(0) rotate(0)}75%{transform:translateY(-4px) rotate(1.2deg)}}
+.bf-peek{width:76px;height:66px}
+.bf-peek.show{transform:translateY(4%)}
+@media (max-width:640px){.bf-walker{width:76px;height:104px}.bf-peek{width:64px;height:56px}}
+/* t86u/t87u: homepage Ace Tracker callout, white text on the LCDGA blue */
+.ace-callout .btn-red{color:#fff;font-weight:700}
+.ace-callout .btn-red:hover,.ace-callout .btn-red:focus-visible{color:#fff}
+.ace-callout .ico{color:#fff}
+.ace-callout{border-color:#9fd6f2;box-shadow:0 8px 24px -14px rgba(1,157,224,.65);background:linear-gradient(100deg,#eaf6fd,#fff)}
+.np-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.np-links a{font-size:13px;font-weight:600;color:var(--sky-dk);background:var(--sky-50);border:1px solid var(--sky-100);border-radius:999px;padding:5px 12px}
+.np-links a:hover{background:var(--sky-100);color:var(--navy)}
