@@ -820,3 +820,10 @@ a.sp-logo:hover{border-color:var(--sky)}
 .ace-top.has-feat .ace-top-l{display:flex;flex-direction:column;height:100%}
 .ace-top.has-feat .hole-grid{flex:1;grid-auto-rows:1fr}
 @media (max-width:1000px){.ace-top.has-feat .ace-top-l{height:auto}.ace-top.has-feat .hole-grid{flex:none;grid-auto-rows:auto}.ace-top.has-feat .featured-ace{order:-1}}
+/* Homepage Ace Tracker callout only: LCDGA logo blue (#019de0, sampled from the top of assets/web/lcdga-logo.png).
+   White text on this blue is ~3:1, so the buttons and icon use the site navy (#0b1a2e) for ~5.7:1 contrast.
+   Course-page "I'm here for the Aces" buttons stay red (.btn-red untouched). */
+.ace-callout .btn-red{background:#019de0;color:#0b1a2e;border-color:#0190cf;box-shadow:0 6px 18px -6px rgba(1,157,224,.75)}
+.ace-callout .btn-red:hover,.ace-callout .btn-red:focus-visible{background:#0190cf;color:#0b1a2e;border-color:#017fb8}
+.ace-callout .btn-red:focus-visible{outline:3px solid #0b1a2e;outline-offset:2px}
+.ace-callout .ico{background:#019de0;color:#0b1a2e}
