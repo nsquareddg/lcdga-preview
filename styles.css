@@ -844,3 +844,61 @@ a.sp-logo:hover{border-color:var(--sky)}
 .np-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .np-links a{font-size:13px;font-weight:600;color:var(--sky-dk);background:var(--sky-50);border:1px solid var(--sky-100);border-radius:999px;padding:5px 12px}
 .np-links a:hover{background:var(--sky-100);color:var(--navy)}
+/* ---- batch 5 ---- */
+/* t96u/t97u: ace popup. X button always visible; card scrolls inside; smaller on phones so the backdrop shows around it. */
+#ace-modal .modal-card{display:block;max-height:92vh}
+#ace-modal .modal-scroll{display:grid;grid-template-columns:1.75fr 1fr;max-height:92vh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#ace-modal .modal-body{max-height:none;overflow:visible}
+#ace-modal .modal-photo{min-height:min(78vh,760px)}
+.modal-x{width:44px;height:44px;top:12px;right:12px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.35);border:1px solid rgba(11,26,46,.15)}
+.modal-x .i{width:22px;height:22px;stroke-width:2.6}
+@media (max-width:900px){
+  .modal{padding:28px 16px}
+  #ace-modal .modal-card{width:100%;max-height:85vh;border-radius:18px}
+  #ace-modal .modal-scroll{grid-template-columns:minmax(0,1fr);max-height:85vh}
+  #ace-modal .modal-photo{min-height:min(42vh,340px)}
+  .modal-x{width:52px;height:52px;top:10px;right:10px;background:#0b1a2e;color:#fff;border:2px solid #fff;box-shadow:0 3px 14px rgba(0,0,0,.5)}
+  .modal-x .i{width:26px;height:26px}
+  #am-title{padding-right:44px}
+}
+/* records / leaderboards */
+.rec-wrap{margin-top:6px}
+.rec-tbl .rank{min-width:30px;padding:0 6px;border-radius:999px;white-space:nowrap}
+.rec-tbl td{vertical-align:top}
+.rec-src{font-size:11.5px;color:var(--faint);margin-top:2px;font-weight:400}
+.rec-tbl .rc-date-m{display:none;font-size:12px;color:var(--muted);font-weight:400}
+.rec-btns{margin-top:4px;display:flex;gap:10px;flex-wrap:wrap}
+.rec-btns .link-btn{padding:0}
+.rec-tbl tr.rec-ver td{background:#f3fbf6}
+.rec-layout-note{margin:0 0 14px;padding:12px 16px;background:var(--sky-50);border:1px solid var(--sky-100);border-radius:12px;font-size:14px;color:#31506a}
+.rec-layout-note a{text-decoration:underline;font-weight:600}
+.layouts-card{padding:22px 22px 18px}
+.layouts-card h3{font-size:20px;margin:2px 0 8px}
+.layouts-card .lead-sm{font-size:14px;color:var(--muted);margin-bottom:12px}
+.layouts-card .tbl-wrap{max-height:none}
+.pill-confirmed{background:var(--green-50);color:var(--green);border-color:#c5e8d3;display:inline-flex;align-items:center;gap:4px}
+.pill-confirmed .i{width:13px;height:13px}
+.fl-confirmed{display:inline-block;margin-left:8px;font:700 11px var(--body);letter-spacing:.04em;text-transform:uppercase;color:var(--green);background:var(--green-50);border:1px solid #c5e8d3;border-radius:999px;padding:2px 8px}
+.ov-grid+.thanks-top{margin-top:28px;margin-bottom:0}
+.bf-trail{opacity:.24}
+@media (max-width:640px){
+  .rec-tbl .rc-date{display:none}
+  .rec-tbl .rc-date-m{display:block}
+  .rec-tbl th,.rec-tbl td{padding:10px 8px}
+  .rec-tbl th.rc-date{display:none}
+  .layouts-card{padding:16px 12px}
+  .hole-table th,.hole-table td{padding:7px 6px;font-size:12.5px}
+}
+.rc-st-m{display:none;margin-top:4px}
+@media (max-width:640px){
+  .rec-tbl .rc-st,.rec-tbl th.rc-st{display:none}
+  .rc-st-m{display:block}
+  .rec-tbl .score{white-space:nowrap}
+  .rec-tbl{min-width:0;width:100%}
+}
+.hn-m{display:none}
+@media (max-width:640px){
+  .hn-d{display:none}
+  .hn-m{display:block;font-size:10.5px;color:var(--muted);font-weight:600;margin-top:2px;white-space:nowrap}
+  .layouts-card th{font-size:10px;letter-spacing:.02em}
+}

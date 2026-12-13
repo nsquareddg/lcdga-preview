@@ -5,19 +5,27 @@
   var esc = function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
   var dash = function(s){return s?esc(s):'<span class="muted">\u2014</span>'};
 
-  /* ---------- Records (singles only) ---------- */
+  /* ---------- Records / leaderboards ---------- */
   var recs=C.records||[], layout=($('#rec-layout button.on')||{getAttribute:function(){return ''}}).getAttribute('data-v');
   function fmt(n){return n===0?'E':(n>0?'+'+n:'\u2212'+Math.abs(n));}
+  var CHECK='<svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>';
   function renderRecords(){
-    var list=recs.filter(function(r){return r.layout===layout}).sort(function(a,b){return a.strokes-b.strokes});
+    var list=recs.map(function(r,i){r._i=i;return r}).filter(function(r){return r.layout===layout}).sort(function(a,b){return a.strokes-b.strokes||a._i-b._i});
+    var note=(C.layout_notes||{})[layout], nb=$('#rec-note'); if(nb){nb.innerHTML=note||''; nb.hidden=!note;}
     if(!list.length){
-      $('#rec-table tbody').innerHTML='<tr><td colspan="7" class="empty-row">No record rounds listed yet for this layout. Be the first to submit one below.</td></tr>';
+      $('#rec-table tbody').innerHTML='<tr><td colspan="5" class="empty-row">No record rounds listed yet for this layout. Be the first to submit one below.</td></tr>';
       return;
     }
-    $('#rec-table tbody').innerHTML=list.map(function(r,i){
-      var st=r.status==='verified'?'<span class="verify"><svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Verified</span>':'<span class="pill pill-yellow">Unverified</span>';
-      var proof=(r.proof&&r.proof.length)?' <button class="link-btn" data-proof="'+recs.indexOf(r)+'">Scorecard</button>':'';
-      return '<tr><td><span class="rank'+(i===0?' r1':'')+'">'+(i+1)+'</span></td><td><b>'+esc(r.player)+'</b>'+(r.note?'<div class="rec-note">'+esc(r.note)+'</div>':'')+'</td><td class="score"><b>'+fmt(r.rel)+'</b> <span class="muted">('+r.strokes+')</span></td><td>'+(C.layouts[r.layout]||'')+'</td><td>'+esc(r.date)+'</td><td class="muted">'+esc(r.kind)+'</td><td>'+st+proof+'</td></tr>';
+    $('#rec-table tbody').innerHTML=list.map(function(r){
+      var ver=r.status==='verified';
+      var st=ver?'<span class="verify">'+CHECK+'Verified</span>':'<span class="pill pill-yellow">Unverified</span>';
+      var rk=String(r.rank||''), top=/^T?1$/.test(rk);
+      var btns='';
+      if(r.proof&&r.proof.length) btns+=' <button class="link-btn" data-proof="'+r._i+'">Scorecard</button>';
+      if(r.photos&&r.photos.length) btns+=' <button class="link-btn" data-rec="'+r._i+'">See photos ('+r.photos.length+')</button>';
+      var sub=ver?(r.note?'<div class="rec-note">'+esc(r.note)+'</div>':''):'<div class="rec-src">'+esc(r.src||'')+'</div>';
+      var score=(r.rel!=null)?'<b>'+fmt(r.rel)+'</b> <span class="muted">('+r.strokes+')</span>':'<b>'+r.strokes+'</b>';
+      return '<tr class="'+(ver?'rec-ver':'')+'"><td><span class="rank'+(top?' r1':'')+'">'+esc(rk)+'</span></td><td><b>'+esc(r.player)+'</b><div class="rc-date-m">'+esc(r.date)+'</div><div class="rc-st-m">'+st+'</div>'+sub+(btns?'<div class="rec-btns">'+btns+'</div>':'')+'</td><td class="score">'+score+'</td><td class="rc-date">'+esc(r.date)+'</td><td class="rc-st">'+st+'</td></tr>';
     }).join('');
   }
   $$('#rec-layout button').forEach(function(b){b.addEventListener('click',function(){
@@ -29,6 +37,7 @@
     var r=recs[+b.getAttribute('data-proof')];
     $('#rm-imgs').innerHTML=r.proof.map(function(p){return '<a href="'+p+'" target="_blank" rel="noopener"><img src="'+p+'" alt="UDisc scorecard screenshot"></a>'}).join('');
     rm.hidden=false; rm.classList.add('open'); document.body.style.overflow='hidden';});
+  $('#rec-table').addEventListener('click',function(e){var b=e.target.closest('[data-rec]'); if(!b)return; openRecord(b.getAttribute('data-rec'));});
   function closeRm(){rm.classList.remove('open');rm.hidden=true;document.body.style.overflow='';}
   $('#rm-close').addEventListener('click',closeRm); rm.addEventListener('click',function(e){if(e.target===rm)closeRm();});
 
@@ -67,30 +76,54 @@
   }
   renderAces();
 
-  /* ---------- Ace modal ---------- */
+  /* ---------- Ace / record-photo modal ---------- */
   var modal=$('#ace-modal'), lastFocus=null;
   function showPhoto(src){$('#am-img').src=src;}
-  function openAce(id){
-    var a=aces[+id]; if(!a)return;
-    var has=a.photos.length>0;
+  function openModal(d){
+    var has=d.photos.length>0;
     $('#am-photo').classList.toggle('empty',!has);
-    if(has){showPhoto(a.photos[0]); $('#am-img').alt='Ace photo: '+a.player+(a.hole?', hole '+a.hole:'');}
-    $('#am-thumbs').innerHTML=a.photos.length>1?a.photos.map(function(p,i){return '<button data-src="'+p+'" class="'+(i===0?'on':'')+'"><img src="'+p+'" alt=""></button>'}).join(''):'';
-    $('#am-hole').textContent=(a.hole?'Hole '+a.hole:'Hole not listed')+(a.layout?' \u00b7 '+a.layout:'')+(a.dist?' \u00b7 '+a.dist:'');
-    $('#am-title').textContent=a.player;
-    $('#am-dl').innerHTML='<dt>Date</dt><dd>'+esc(a.date)+'</dd><dt>Disc</dt><dd>'+(a.disc?esc(a.disc):'Not listed yet')+'</dd><dt>Throw</dt><dd>'+(a.throw?esc(a.throw):'Not listed yet')+'</dd>';
-    $('#am-story').textContent=a.story||'No story yet.';
-    $('#am-wit').textContent=a.witnesses.length?a.witnesses.join(', '):'Not listed';
-    var links=[]; if(a.video)links.push('<a href="'+a.video+'" target="_blank" rel="noopener">\u25B6 Watch the video</a>'); if(a.src)links.push('<a href="'+a.src+'" target="_blank" rel="noopener">Original Facebook post</a>');
-    $('#am-links').innerHTML=links.join(' \u00b7 ');
+    if(has){showPhoto(d.photos[0]); $('#am-img').alt=d.alt||'';}
+    $('#am-thumbs').innerHTML=d.photos.length>1?d.photos.map(function(p,i){return '<button data-src="'+p+'" class="'+(i===0?'on':'')+'" aria-label="Photo '+(i+1)+'"><img src="'+p+'" alt=""></button>'}).join(''):'';
+    $('#am-hole').textContent=d.pill;
+    $('#am-title').textContent=d.title;
+    $('#am-dl').innerHTML=d.rows.map(function(r){return '<dt>'+esc(r[0])+'</dt><dd>'+esc(r[1])+'</dd>'}).join('');
+    $('#am-h-story').textContent=d.storyH; $('#am-story').textContent=d.story;
+    $('#am-h-wit').textContent=d.witH; $('#am-wit').textContent=d.wit;
+    $('#am-links').innerHTML=d.links||'';
+    var sc=$('#am-scroll'); if(sc)sc.scrollTop=0;
     lastFocus=document.activeElement;
     modal.hidden=false; modal.classList.add('open'); document.body.style.overflow='hidden';
     $('#am-close').focus();
   }
+  function openAce(id){
+    var a=aces[+id]; if(!a)return;
+    var links=[]; if(a.video)links.push('<a href="'+a.video+'" target="_blank" rel="noopener">\u25B6 Watch the video</a>'); if(a.src)links.push('<a href="'+a.src+'" target="_blank" rel="noopener">Original Facebook post</a>');
+    openModal({photos:a.photos,alt:'Ace photo: '+a.player+(a.hole?', hole '+a.hole:''),
+      pill:(a.hole?'Hole '+a.hole:'Hole not listed')+(a.layout?' \u00b7 '+a.layout:'')+(a.dist?' \u00b7 '+a.dist:''),title:a.player,
+      rows:[['Date',a.date],['Disc',a.disc||'Not listed yet'],['Throw',a.throw||'Not listed yet']],
+      storyH:'The story',story:a.story||'No story yet.',witH:'Witnesses',wit:a.witnesses.length?a.witnesses.join(', '):'Not listed',links:links.join(' \u00b7 ')});
+  }
+  function openRecord(i){
+    var r=recs[+i]; if(!r)return;
+    var rows=[['Date',r.date],['Score',(r.rel!=null?fmt(r.rel)+' ('+r.strokes+')':String(r.strokes))]];
+    if(r.rating)rows.push(['Round rating',r.rating]);
+    if(r.kind&&r.note)rows.push(['Round',r.kind]);
+    var lay=((C.layouts||{})[r.layout]||'').replace(/&amp;/g,'&');
+    openModal({photos:r.photos||[],alt:'Round photo: '+r.player,pill:lay+' \u00b7 Verified record round'+(r.rank?' \u00b7 '+r.rank:''),title:r.player,rows:rows,
+      storyH:r.note?'About this round':'Round',story:r.note||r.kind||'',witH:r.played_with?'Played with':'Source',wit:r.played_with?r.played_with.join(', '):'UDisc round, checked by the board',links:''});
+  }
   $('#am-thumbs').addEventListener('click',function(e){var b=e.target.closest('button'); if(!b)return; $$('#am-thumbs button').forEach(function(x){x.classList.remove('on')}); b.classList.add('on'); showPhoto(b.getAttribute('data-src'));});
-  function closeAce(){modal.classList.remove('open');modal.hidden=true;document.body.style.overflow='';if(lastFocus)lastFocus.focus();}
+  function closeAce(){modal.classList.remove('open');modal.hidden=true;document.body.style.overflow='';var c=$('.modal-card',modal);if(c){c.style.transform='';c.style.opacity='';}if(lastFocus&&lastFocus.focus)lastFocus.focus();}
   $('#ace-table').addEventListener('click',function(e){if(e.target.closest('a'))return; var r=e.target.closest('tr[data-id]'); if(r)openAce(r.getAttribute('data-id'));});
   $('#ace-table').addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){var r=e.target.closest('tr[data-id]'); if(r){e.preventDefault();openAce(r.getAttribute('data-id'));}}});
+  /* swipe down to close (phones): only when the card is scrolled to the top */
+  (function(){
+    var card=$('.modal-card',modal), sc=$('#am-scroll'), y0=null, dy=0;
+    if(!card||!sc)return;
+    card.addEventListener('touchstart',function(e){ if(e.touches.length!==1||sc.scrollTop>0){y0=null;return;} y0=e.touches[0].clientY; dy=0; card.style.transition='none'; },{passive:true});
+    card.addEventListener('touchmove',function(e){ if(y0===null)return; dy=e.touches[0].clientY-y0; if(dy>0){card.style.transform='translateY('+dy+'px)'; card.style.opacity=String(Math.max(.4,1-dy/500));} else {dy=0;card.style.transform='';} },{passive:true});
+    card.addEventListener('touchend',function(){ if(y0===null)return; card.style.transition='transform .2s,opacity .2s'; if(dy>90){closeAce();} else {card.style.transform='';card.style.opacity='';} y0=null; dy=0; });
+  })();
   $('#am-close').addEventListener('click',closeAce);
   modal.addEventListener('click',function(e){if(e.target===modal)closeAce();});
   document.addEventListener('keydown',function(e){if(e.key!=='Escape')return; if(modal.classList.contains('open'))closeAce(); if(rm.classList.contains('open'))closeRm();});
