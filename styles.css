@@ -928,18 +928,18 @@ a.sp-logo:hover{border-color:var(--sky)}
 .fx-layer{position:fixed;inset:0;z-index:70;pointer-events:none;overflow:hidden}
 .fx-layer *{pointer-events:none}
 .wz-fly,.ah-fly,.ah-trail,.ah-basket{position:absolute;left:0;top:0;will-change:transform,opacity}
+.ah-basket{z-index:1}.ah-fly{z-index:2}  /* batch 7: arrowheads drawn over the basket so the landing shows */
 .wz-fly img{display:block;width:100%;height:auto;filter:drop-shadow(0 6px 10px rgba(30,20,60,.35))}
 .wz-sp{position:absolute;width:var(--s,10px);height:var(--s,10px);margin:-5px 0 0 -5px;fill:var(--c,#f6c945);filter:drop-shadow(0 0 4px var(--c,#f6c945))}
 .wz-sp svg{display:block;width:100%;height:100%}
 .wz-ring{position:absolute;width:44px;height:44px;border-radius:50%;border:3px solid #cdb6ff;box-shadow:0 0 18px #b99cf2,inset 0 0 12px #f6c94588}
-.ah-fly svg{display:block;width:100%;height:auto;fill:#e6dfcd;stroke:#4b453d;stroke-width:1.4;filter:drop-shadow(0 0 5px rgba(255,255,255,.55)) drop-shadow(0 2px 3px rgba(0,0,0,.35))}
-.ah-fly svg path+path{fill:none;stroke:#8d8472;stroke-width:1.1}
+.ah-fly svg{display:block;width:100%;height:auto;filter:drop-shadow(0 0 6px rgba(255,255,255,.6)) drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+.ah-fly .ah-in{fill:#b9a47c;fill-opacity:.95;stroke:none}
+.ah-fly .ah-out{fill:#efe6d2;stroke:#2e2820;stroke-width:7;stroke-linejoin:round}
 .ah-trail{background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.85))}
-.ah-basket svg{display:block;width:100%;height:auto}
-.ah-basket .bk-chains path{fill:none;stroke:#8a96a6;stroke-width:1.6}
-.ah-basket .bk-top{fill:none;stroke:#6f7c8d;stroke-width:3}
-.ah-basket .bk-cup{fill:#6f7c8d}
-.ah-basket .bk-pole{fill:none;stroke:#6f7c8d;stroke-width:3}
-.ah-basket.shimmer .bk-chains path{animation:bk-sh .5s ease-in-out 3}
-@keyframes bk-sh{0%,100%{stroke:#8a96a6;stroke-width:1.6}50%{stroke:#fff;stroke-width:2.6;filter:drop-shadow(0 0 4px #ffe48a)}}
+.ah-basket svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 1px 2px rgba(0,0,0,.55)) drop-shadow(0 0 3px rgba(255,255,255,.45))}
+.ah-basket .bk-body{fill:#dfe5eb;stroke:#2b3138;stroke-width:2.2;stroke-linejoin:round}
+.ah-basket .bk-chains path{fill:#eef3f7}
+.ah-basket.shimmer .bk-chains path{animation:bk-sh .55s ease-in-out 4}
+@keyframes bk-sh{0%,100%{fill:#eef3f7}50%{fill:#ffe48a;filter:drop-shadow(0 0 5px #ffe48a)}}
 @media (prefers-reduced-motion:reduce){.fx-layer{display:none!important}}
