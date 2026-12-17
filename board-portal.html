@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Board Portal Preview (Demo) — Lycoming County Disc Golf Association</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Geist:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head><body class="bp-page"><div class="mock-strip">Preview of the new LCDGA website · work in progress</div>
+<header class="site-header"><div class="container header-inner">
+  <a class="brand" href="index.html" aria-label="LCDGA home"><img src="assets/web/lcdga-logo.png" alt="LCDGA logo"><span class="brand-text">Lycoming County<span style="font-weight:600">Disc Golf Association</span><small>Williamsport, PA area</small></span></a>
+  <input class="nav-toggle" type="checkbox" id="nav-toggle"><label class="nav-btn" for="nav-toggle" aria-label="Menu"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg></label>
+  <nav class="nav" aria-label="Primary">
+    <div class="has-sub"><a href="index.html#courses">Courses <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></a>
+      <div class="subm"><a href="indian-park.html">Indian Park</a><a href="lime-bluff.html">Lime Bluff</a><a href="willowan.html">Willowan</a></div></div>
+    <a href="index.html#leagues">Leagues</a>
+    <a href="tournaments.html">Tournaments</a>
+    <a href="index.html#report" class="nav-report">Report/Suggest</a>
+    <a href="index.html#involved">Get Involved</a>
+    <a href="index.html#news">In the News</a>
+    <a href="index.html#new-players">New Players</a>
+    <a href="index.html#about">About</a>
+    <a href="lost-discs.html" class="nav-lost">Lost Discs</a>
+    <a class="nav-cta" href="board-portal.html">Board login</a>
+  </nav>
+</div></header>
+<div class="bp-banner" role="note"><div class="container"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><b>Board Portal Preview · Demo Mode (Sample Data)</b><span>Everything on this page is made-up example data for demoing to the LCDGA board. Nothing here is a live club record, and changes are not saved.</span></div></div>
+
+<section class="page-hero bp-hero"><div class="container">
+  <div class="crumbs"><a href="index.html">Home</a><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg><span>Board Portal</span></div>
+  <div class="eyebrow">Board members</div>
+  <h1>LCDGA Board Portal</h1>
+  <p class="lead">One place for the board to review submissions, track lost discs, log course work and keep club business organized. This is a preview with sample data.</p>
+  <nav class="bp-jump" aria-label="Portal sections">
+    <a class="pill" href="#approvals">Approvals</a><a class="pill" href="#lost-discs">Lost Discs</a><a class="pill" href="#maintenance">Maintenance</a><a class="pill" href="#needs">Club Needs</a>
+    <a class="pill" href="#timelines">Tournaments &amp; Events</a><a class="pill" href="#minutes">Minutes &amp; Notices</a><a class="pill" href="#fundraising">Fundraising</a><a class="pill" href="#docs">Club Docs</a>
+  </nav>
+</div></section>
+
+<div class="container bp-wrap">
+
+<!-- 1. Approvals -->
+<section class="bp-sec" id="approvals"><div class="bp-head"><span class="bp-num">1</span><div><h2>Pending Ace &amp; Round Approvals</h2><p>Review ace and course-record submissions before they appear on the public tracker. <span class="bp-sample">Sample</span> queue.</p></div></div>
+  <div class="bp-queue" id="bp-queue">
+    <article class="bp-card bp-item" data-state="pending"><div class="bp-item-main"><span class="pill pill-sky">Ace · Sample</span><h3>Sample Player A</h3><p>Indian Park · Hole 7 · Yellow · Jun 6, 2027</p><p class="bp-muted">Witnesses: sample witness (2). Photo attached (sample).</p></div>
+      <div class="bp-state" aria-live="polite">Pending</div><div class="bp-actions"><button type="button" data-act="approved">Approve</button><button type="button" data-act="held">Hold</button><button type="button" data-act="rejected">Reject</button></div></article>
+    <article class="bp-card bp-item" data-state="pending"><div class="bp-item-main"><span class="pill pill-sky">Course record · Sample</span><h3>Sample Player B</h3><p>Lime Bluff · Long layout · 52 · Jun 9, 2027</p><p class="bp-muted">UDisc scorecard attached (sample).</p></div>
+      <div class="bp-state" aria-live="polite">Pending</div><div class="bp-actions"><button type="button" data-act="approved">Approve</button><button type="button" data-act="held">Hold</button><button type="button" data-act="rejected">Reject</button></div></article>
+    <article class="bp-card bp-item" data-state="pending"><div class="bp-item-main"><span class="pill pill-sky">Ace · Sample</span><h3>Sample Player C</h3><p>Willowan · Hole 12 · Longs · Jun 12, 2027</p><p class="bp-muted">Witnesses: none listed. Needs a follow-up (sample).</p></div>
+      <div class="bp-state" aria-live="polite">Pending</div><div class="bp-actions"><button type="button" data-act="approved">Approve</button><button type="button" data-act="held">Hold</button><button type="button" data-act="rejected">Reject</button></div></article>
+  </div>
+  <p class="bp-note" id="bp-queue-note">Demo only: buttons change the card on this page and nothing is saved.</p>
+</section>
+
+<!-- 2. Lost discs -->
+<section class="bp-sec" id="lost-discs"><div class="bp-head"><span class="bp-num">2</span><div><h2>Lost Discs Tracking System</h2><p>Discs turned in at the course drop boxes. <span class="bp-sample">Sample</span> rows.</p></div></div>
+  <div class="bp-tools">
+    <label class="bp-search"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input type="search" id="bp-ld-q" placeholder="Search disc, color or course" aria-label="Search lost discs"></label>
+    <div class="bp-tabs" role="group" aria-label="Filter by course" data-group="ld">
+      <button type="button" class="on" data-v="all">All</button><button type="button" data-v="Indian Park">Indian Park</button><button type="button" data-v="Lime Bluff">Lime Bluff</button><button type="button" data-v="Willowan">Willowan</button></div>
+    <label class="bp-sel">Status <select id="bp-ld-status" aria-label="Filter by status"><option value="all">All statuses</option><option>Logged</option><option>Contacted</option><option>Returned</option></select></label>
+  </div>
+  <div class="tbl-wrap"><table class="tbl bp-tbl" id="bp-ld-table"><thead><tr><th>Disc</th><th>Color</th><th>Course</th><th>Date logged</th><th>Status</th><th><span class="bp-priv-d">Owner contact</span><span class="bp-lock-m">Contact</span></th></tr></thead><tbody>
+    <tr data-course="Indian Park" data-status="Logged"><td><b>Innova Destroyer</b> <span class="bp-sample">Sample</span></td><td>Blue</td><td>Indian Park</td><td>Jun 3, 2027</td><td><span class="bp-st st-logged">Logged</span></td><td class="bp-priv"><span class="bp-priv-d"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Private</span><span class="bp-lock-m" title="Private, board login only" aria-label="Private, board login only"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span></td></tr>
+    <tr data-course="Lime Bluff" data-status="Contacted"><td><b>Discraft Buzzz</b> <span class="bp-sample">Sample</span></td><td>Pink</td><td>Lime Bluff</td><td>Jun 1, 2027</td><td><span class="bp-st st-contacted">Contacted</span></td><td class="bp-priv"><span class="bp-priv-d"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Private</span><span class="bp-lock-m" title="Private, board login only" aria-label="Private, board login only"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span></td></tr>
+    <tr data-course="Willowan" data-status="Returned"><td><b>MVP Trail</b> <span class="bp-sample">Sample</span></td><td>Yellow</td><td>Willowan</td><td>May 28, 2027</td><td><span class="bp-st st-returned">Returned</span></td><td class="bp-priv"><span class="bp-priv-d"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Private</span><span class="bp-lock-m" title="Private, board login only" aria-label="Private, board login only"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span></td></tr>
+    <tr data-course="Indian Park" data-status="Contacted"><td><b>Latitude 64 River</b> <span class="bp-sample">Sample</span></td><td>White</td><td>Indian Park</td><td>May 25, 2027</td><td><span class="bp-st st-contacted">Contacted</span></td><td class="bp-priv"><span class="bp-priv-d"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Private</span><span class="bp-lock-m" title="Private, board login only" aria-label="Private, board login only"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span></td></tr>
+    <tr data-course="Lime Bluff" data-status="Logged"><td><b>Dynamic Discs Judge</b> <span class="bp-sample">Sample</span></td><td>Orange</td><td>Lime Bluff</td><td>May 22, 2027</td><td><span class="bp-st st-logged">Logged</span></td><td class="bp-priv"><span class="bp-priv-d"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Private</span><span class="bp-lock-m" title="Private, board login only" aria-label="Private, board login only"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span></td></tr>
+    <tr data-course="Willowan" data-status="Logged"><td><b>Innova Leopard</b> <span class="bp-sample">Sample</span></td><td>Green</td><td>Willowan</td><td>May 19, 2027</td><td><span class="bp-st st-logged">Logged</span></td><td class="bp-priv"><span class="bp-priv-d"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Private</span><span class="bp-lock-m" title="Private, board login only" aria-label="Private, board login only"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span></td></tr>
+    <tr data-course="Indian Park" data-status="Returned"><td><b>Discraft Zone</b> <span class="bp-sample">Sample</span></td><td>Red</td><td>Indian Park</td><td>May 14, 2027</td><td><span class="bp-st st-returned">Returned</span></td><td class="bp-priv"><span class="bp-priv-d"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Private</span><span class="bp-lock-m" title="Private, board login only" aria-label="Private, board login only"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span></td></tr>
+  </tbody></table></div>
+  <p class="bp-empty" id="bp-ld-empty" hidden>No sample discs match those filters.</p>
+  <p class="bp-note"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Owners’ names and private phone numbers (the “Owner contact” column) live behind board login and are never shown on the public site.</p>
+</section>
+
+<!-- 3. Maintenance -->
+<section class="bp-sec" id="maintenance"><div class="bp-head"><span class="bp-num">3</span><div><h2>Course Maintenance Logs</h2><p>Work done and work still needed at all three courses. <span class="bp-sample">Sample</span> entries.</p></div></div>
+  <div class="bp-tabs" role="group" aria-label="Filter maintenance by course" data-group="mt">
+    <button type="button" class="on" data-v="all">All</button><button type="button" data-v="Indian Park">Indian Park</button><button type="button" data-v="Lime Bluff">Lime Bluff</button><button type="button" data-v="Willowan">Willowan</button></div>
+  <ul class="bp-list" id="bp-mt">
+    <li class="bp-card" data-course="Indian Park"><div class="bp-li-top"><span class="pill">Indian Park · Sample</span><span class="bp-date">Jun 5, 2027</span></div><b>Trimmed branches on holes 4 and 6</b><p class="bp-muted">Done by volunteers (sample).</p></li>
+    <li class="bp-card" data-course="Lime Bluff"><div class="bp-li-top"><span class="pill">Lime Bluff · Sample</span><span class="bp-date">Jun 2, 2027</span></div><b>Replaced worn tee pad mat on hole 11</b><p class="bp-muted">Needs follow-up check (sample).</p></li>
+    <li class="bp-card" data-course="Willowan"><div class="bp-li-top"><span class="pill">Willowan · Sample</span><span class="bp-date">May 30, 2027</span></div><b>Mowed fairways and cleared brush near hole 9</b><p class="bp-muted">Done (sample).</p></li>
+    <li class="bp-card" data-course="Indian Park"><div class="bp-li-top"><span class="pill">Indian Park · Sample</span><span class="bp-date">May 24, 2027</span></div><b>Checked basket chains on hole 14</b><p class="bp-muted">Chain links to be replaced (sample).</p></li>
+    <li class="bp-card" data-course="Lime Bluff"><div class="bp-li-top"><span class="pill">Lime Bluff · Sample</span><span class="bp-date">May 18, 2027</span></div><b>Straightened leaning tee sign on hole 3</b><p class="bp-muted">Done (sample).</p></li>
+    <li class="bp-card" data-course="Willowan"><div class="bp-li-top"><span class="pill">Willowan · Sample</span><span class="bp-date">May 12, 2027</span></div><b>Refilled mulch around hole 1 tee box</b><p class="bp-muted">Done (sample).</p></li>
+  </ul>
+</section>
+
+<!-- 4. Club needs -->
+<section class="bp-sec" id="needs"><div class="bp-head"><span class="bp-num">4</span><div><h2>Club Needs</h2><p>Tools, materials and supplies the club or a course needs. <span class="bp-sample">Sample</span> list.</p></div></div>
+  <div class="bp-two">
+    <ul class="bp-list" id="bp-needs">
+      <li class="bp-card bp-need"><b>Post-hole digger</b><span class="pill">Club-wide · Sample</span></li>
+      <li class="bp-card bp-need"><b>Tee pad rubber mats</b><span class="pill">Lime Bluff · Sample</span></li>
+      <li class="bp-card bp-need"><b>Basket chain links</b><span class="pill">Indian Park · Sample</span></li>
+      <li class="bp-card bp-need"><b>Mulch for tee boxes</b><span class="pill">Willowan · Sample</span></li>
+      <li class="bp-card bp-need"><b>Loppers and pruning saw</b><span class="pill">Club-wide · Sample</span></li>
+    </ul>
+    <form class="bp-card bp-form" id="bp-need-form" novalidate>
+      <h3>Add a need (demo)</h3>
+      <label><span>Item</span><input type="text" id="bp-need-item" maxlength="80" placeholder="e.g. Wheelbarrow" required></label>
+      <label><span>For</span><select id="bp-need-for"><option>Club-wide</option><option>Indian Park</option><option>Lime Bluff</option><option>Willowan</option></select></label>
+      <button type="submit" class="btn btn-primary btn-sm"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg> Add need</button>
+      <p class="bp-note" id="bp-need-msg" aria-live="polite">Demo only: new needs show in the list until the page is reloaded.</p>
+    </form>
+  </div>
+</section>
+
+<!-- 5. Timelines -->
+<section class="bp-sec" id="timelines"><div class="bp-head"><span class="bp-num">5</span><div><h2>Tournaments, Leagues &amp; Event Timelines</h2><p>League and event status plus to-do checklists for upcoming tournaments.</p></div></div>
+  <h3 class="bp-sub">League &amp; event status <span class="bp-sample">Sample</span></h3>
+  <ul class="bp-list bp-status" id="bp-status">
+    <li class="bp-card"><div><b>Sample league night</b><p class="bp-muted">Indian Park (sample)</p></div><div class="bp-seg" role="group" aria-label="Status"><button type="button" class="on" data-s="On">On</button><button type="button" data-s="Postponed">Postponed</button><button type="button" data-s="Rain Check">Rain Check</button></div></li>
+    <li class="bp-card"><div><b>Sample doubles event</b><p class="bp-muted">Lime Bluff (sample)</p></div><div class="bp-seg" role="group" aria-label="Status"><button type="button" class="on" data-s="On">On</button><button type="button" data-s="Postponed">Postponed</button><button type="button" data-s="Rain Check">Rain Check</button></div></li>
+    <li class="bp-card"><div><b>Sample glow round</b><p class="bp-muted">Willowan (sample)</p></div><div class="bp-seg" role="group" aria-label="Status"><button type="button" data-s="On">On</button><button type="button" class="on" data-s="Postponed">Postponed</button><button type="button" data-s="Rain Check">Rain Check</button></div></li>
+  </ul>
+  <h3 class="bp-sub">Upcoming tournament to-do</h3>
+  <div class="bp-card bp-todo">
+    <div class="bp-li-top"><div><b class="bp-todo-title">2027 Lime Bluff Open</b> <span class="pill pill-green">Confirmed</span></div><span class="bp-date"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg> June 19, 2027</span></div>
+    <div class="bp-progress"><div class="bp-bar"><span id="bp-todo-bar"></span></div><span id="bp-todo-count"></span></div>
+    <ul class="bp-checks" id="bp-todo">
+      <li><label><input type="checkbox" checked> <span>Confirm date and course with the venue</span><small>Target: done</small></label></li>
+      <li><label><input type="checkbox"> <span>Set up registration on Disc Golf Scene</span><small>Sample target</small></label></li>
+      <li><label><input type="checkbox"> <span>Line up sponsors and prizes</span><small>Sample target</small></label></li>
+      <li><label><input type="checkbox"> <span>Recruit volunteers and assign roles</span><small>Sample target</small></label></li>
+      <li><label><input type="checkbox"> <span>Check course conditions, tee signs and baskets</span><small>Sample target</small></label></li>
+      <li><label><input type="checkbox"> <span>Post results and thank sponsors and volunteers</span><small>After the event</small></label></li>
+    </ul>
+    <p class="bp-note">The tournament and its date are confirmed. Checklist tasks and their progress are <span class="bp-sample">Sample</span> data for the demo.</p>
+  </div>
+</section>
+
+<!-- 6. Minutes -->
+<section class="bp-sec" id="minutes"><div class="bp-head"><span class="bp-num">6</span><div><h2>LCDGA Meeting Minutes &amp; Notices</h2><p>Minutes archive, next meeting and action items. <span class="bp-sample">Sample</span> entries.</p></div></div>
+  <div class="bp-two">
+    <div class="bp-card"><h3>Minutes archive</h3><ul class="bp-min">
+      <li><span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg> Sample minutes · May 2027</span><button type="button" class="bp-link" data-modal="Sample minutes · May 2027">View</button></li>
+      <li><span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg> Sample minutes · April 2027</span><button type="button" class="bp-link" data-modal="Sample minutes · April 2027">View</button></li>
+      <li><span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg> Sample minutes · March 2027</span><button type="button" class="bp-link" data-modal="Sample minutes · March 2027">View</button></li>
+    </ul></div>
+    <div class="bp-card bp-next"><h3>Next meeting notice</h3><p><b>Sample meeting</b> · date and place to be set by the board</p><p class="bp-muted">Notice posted here ahead of each meeting (sample).</p>
+      <h3 style="margin-top:14px">Action items</h3><ul class="bp-actions-list"><li>Sample action item: follow up on a course work day</li><li>Sample action item: review sponsor thank-you list</li></ul></div>
+  </div>
+</section>
+
+<!-- 7. Fundraising -->
+<section class="bp-sec" id="fundraising"><div class="bp-head"><span class="bp-num">7</span><div><h2>Fundraising, Sponsors &amp; Grants</h2><p>LCDGA is a 501(c)(3) nonprofit. <span class="bp-sample">Sample</span> tracker cards.</p></div></div>
+  <div class="bp-three">
+    <article class="bp-card bp-fund"><span class="ico"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span><h3>Fundraising</h3><span class="pill">Sample</span><p>Sample fundraiser for course improvements.</p><div class="bp-progress"><div class="bp-bar"><span style="width:40%"></span></div><span>40% (sample)</span></div></article>
+    <article class="bp-card bp-fund"><span class="ico"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></span><h3>Sponsors</h3><span class="pill">Sample</span><p>Sample sponsor: hole or tee sign sponsorship.</p><p class="bp-muted">Status: thank-you pending (sample)</p></article>
+    <article class="bp-card bp-fund"><span class="ico"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg></span><h3>Grants</h3><span class="pill">Sample</span><p>Sample grant application for baskets or signage.</p><p class="bp-muted">Status: drafting (sample)</p></article>
+  </div>
+</section>
+
+<!-- 8. Docs -->
+<section class="bp-sec" id="docs"><div class="bp-head"><span class="bp-num">8</span><div><h2>Club Docs, Contracts &amp; Common Links</h2><p>Quick access to key documents and contacts. Placeholders until the board adds the real files.</p></div></div>
+  <div class="bp-three bp-docs">
+    <button type="button" class="bp-card bp-doc" data-modal="Bylaws"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><b>Bylaws</b><small>Document placeholder</small></button>
+    <button type="button" class="bp-card bp-doc" data-modal="Montoursville Borough / park contacts"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><b>Montoursville Borough / park contacts</b><small>Contact list placeholder</small></button>
+    <button type="button" class="bp-card bp-doc" data-modal="Insurance"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m9 12 2 2 4-4"/></svg><b>Insurance</b><small>Document placeholder</small></button>
+    <button type="button" class="bp-card bp-doc" data-modal="Course signage &amp; maps"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><b>Course signage &amp; maps</b><small>Files placeholder</small></button>
+    <button type="button" class="bp-card bp-doc" data-modal="Contracts"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg><b>Contracts</b><small>Document placeholder</small></button>
+    <a class="bp-card bp-doc" href="https://udisc.com/leagues/lcdga-z1qXVT" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg><b>UDisc league</b><small>External link</small></a>
+    <a class="bp-card bp-doc" href="https://www.discgolfscene.com/club/10931/lycoming-county-disc-golf-association" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg><b>Disc Golf Scene club</b><small>External link</small></a>
+    <a class="bp-card bp-doc" href="board.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><b>The Board</b><small>Public board page</small></a>
+  </div>
+</section>
+
+</div>
+
+<div class="modal" id="bp-modal" role="dialog" aria-modal="true" aria-labelledby="bp-modal-title" hidden>
+  <div class="modal-card bp-modal-card"><button class="modal-x" id="bp-modal-x" aria-label="Close"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+    <div class="bp-modal-body"><span class="bp-sample">Sample</span><h3 id="bp-modal-title"></h3><p>This is a placeholder. In the live portal, board members would open the document or minutes here after logging in.</p></div></div>
+</div>
+<footer class="site-footer" id="board-login"><div class="container">
+  <div class="footer-grid">
+    <div><div class="footer-logo"><img src="assets/web/lcdga-logo.png" alt="LCDGA logo"></div>
+      <p>Lycoming County Disc Golf Association: a volunteer-run 501(c)(3) nonprofit caring for public courses, leagues and events in the Williamsport, PA area. Est. 2022.</p></div>
+    <div><h4>Courses</h4><ul>
+      <li><a href="indian-park.html">Indian Park</a></li>
+      <li><a href="lime-bluff.html">Lime Bluff Recreation Area</a></li>
+      <li><a href="willowan.html">Willowan DGC</a></li></ul></div>
+    <div><h4>Club</h4><ul>
+      <li><a href="index.html#leagues">Leagues</a></li>
+      <li><a href="tournaments.html">Tournaments</a></li>
+      <li><a href="board.html">The Board</a></li>
+      <li><a href="lost-discs.html">Lost Discs</a></li>
+      <li><a href="index.html#involved">Membership &amp; donations</a></li>
+      <li><a href="index.html#report">Report a problem / suggest</a></li></ul></div>
+    <div><h4>Elsewhere</h4><ul>
+      <li><a href="https://www.facebook.com/groups/lcdga" target="_blank" rel="noopener">LCDGA Facebook group</a></li>
+      <li><a href="https://udisc.com/leagues/lcdga-z1qXVT" target="_blank" rel="noopener">UDisc league</a></li>
+      <li><a href="https://www.discgolfscene.com/club/10931/lycoming-county-disc-golf-association" target="_blank" rel="noopener">Disc Golf Scene club</a></li>
+      <li><a href="mailto:lcdga2022@gmail.com">lcdga2022@gmail.com</a></li></ul></div>
+  </div>
+  <div class="footer-bottom"><span><a href="board-portal.html">Board login</a> <small class="bp-demo-note">(portal preview, demo)</small></span><span>© Lycoming County Disc Golf Association</span></div>
+  <p class="footer-credit">Site created and managed by Nick Hannan.</p>
+</div></footer>
+<script src="site.js"></script>
+<script>
+(function(){
+  var $=function(s,r){return (r||document).querySelector(s)}, $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+  // approvals
+  var LBL={approved:'Approved',held:'On hold',rejected:'Rejected'};
+  $$('#bp-queue .bp-item').forEach(function(it){
+    $$('button',it).forEach(function(b){b.addEventListener('click',function(){
+      var a=b.getAttribute('data-act'); it.setAttribute('data-state',a); $('.bp-state',it).textContent=LBL[a];
+      $$('button',it).forEach(function(x){x.classList.toggle('sel',x===b)});
+    });});
+  });
+  // tabs helper
+  function tabs(group,cb){var g=$('.bp-tabs[data-group="'+group+'"]'); $$('button',g).forEach(function(b){b.addEventListener('click',function(){$$('button',g).forEach(function(x){x.classList.toggle('on',x===b)});cb(b.getAttribute('data-v'));});});}
+  // lost discs
+  var ldCourse='all';
+  function ldFilter(){
+    var q=$('#bp-ld-q').value.trim().toLowerCase(), st=$('#bp-ld-status').value, n=0;
+    $$('#bp-ld-table tbody tr').forEach(function(r){
+      var ok=(ldCourse==='all'||r.getAttribute('data-course')===ldCourse)&&(st==='all'||r.getAttribute('data-status')===st)&&(!q||r.textContent.toLowerCase().indexOf(q)>-1);
+      r.hidden=!ok; if(ok)n++;
+    });
+    $('#bp-ld-empty').hidden=n>0;
+  }
+  tabs('ld',function(v){ldCourse=v;ldFilter();});
+  $('#bp-ld-q').addEventListener('input',ldFilter); $('#bp-ld-status').addEventListener('change',ldFilter);
+  // maintenance
+  tabs('mt',function(v){$$('#bp-mt li').forEach(function(li){li.hidden=!(v==='all'||li.getAttribute('data-course')===v);});});
+  // club needs
+  $('#bp-need-form').addEventListener('submit',function(e){
+    e.preventDefault(); var inp=$('#bp-need-item'), v=inp.value.trim();
+    if(!v){$('#bp-need-msg').textContent='Type an item first (demo).';inp.focus();return;}
+    var li=document.createElement('li'); li.className='bp-card bp-need bp-new';
+    var b=document.createElement('b'); b.textContent=v; var p=document.createElement('span'); p.className='pill'; p.textContent=$('#bp-need-for').value+' · Sample (demo added)';
+    li.appendChild(b); li.appendChild(p); $('#bp-needs').appendChild(li); inp.value='';
+    $('#bp-need-msg').textContent='Added "'+v+'" (demo only, not saved).';
+  });
+  // status toggles
+  $$('#bp-status .bp-seg').forEach(function(g){$$('button',g).forEach(function(b){b.addEventListener('click',function(){$$('button',g).forEach(function(x){x.classList.toggle('on',x===b)}); g.parentNode.setAttribute('data-status',b.getAttribute('data-s'));});});});
+  // todo
+  function todo(){var c=$$('#bp-todo input'), d=c.filter(function(x){return x.checked}).length; $('#bp-todo-bar').style.width=(d/c.length*100)+'%'; $('#bp-todo-count').textContent=d+' of '+c.length+' done (sample)';}
+  $$('#bp-todo input').forEach(function(x){x.addEventListener('change',todo)}); todo();
+  // modal
+  var m=$('#bp-modal'), last=null;
+  function open(t,src){last=src; $('#bp-modal-title').textContent=t; m.hidden=false; m.classList.add('open'); document.body.style.overflow='hidden'; $('#bp-modal-x').focus();}
+  function close(){if(m.hidden)return; m.hidden=true; m.classList.remove('open'); document.body.style.overflow=''; if(last)last.focus();}
+  $$('[data-modal]').forEach(function(b){b.addEventListener('click',function(){open(b.getAttribute('data-modal'),b)});});
+  $('#bp-modal-x').addEventListener('click',close);
+  m.addEventListener('click',function(e){if(e.target===m)close();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
+})();
+</script></body></html>

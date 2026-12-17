@@ -1,0 +1,771 @@
+/* LCDGA Lost Discs — public found list, claims, lost reports, volunteer intake & log.
+   Vanilla JS, no build step. Mounts into <div id="lost-discs-app" data-api="https://..."></div>.
+   If data-api is empty/missing or the API can't be reached, shows a friendly fallback
+   pointing to the course Facebook groups and drop-box locations. */
+(function () {
+  "use strict";
+
+  var API_BASE_DEFAULT = ""; // optional constant fallback if data-api isn't set on the container
+
+  var COURSES = {
+    "indian-park": { name: "Indian Park", town: "Montoursville", box: "Drop slot on the red old pool house building, between holes 2 and 3.", fb: "https://www.facebook.com/groups/745819996052408" },
+    "willowan": { name: "Willowan", town: "Trout Run", box: "Drop box on the building near the Eagle Mural.", fb: "https://www.facebook.com/groups/397177242349536" },
+    "lime-bluff": { name: "Lime Bluff", town: "Hughesville", box: "Drop box near hole 1's tee box, at the Wind Wizards logo sign.", fb: "https://www.facebook.com/groups/272670527225" }
+  };
+  var COURSE_KEYS = Object.keys(COURSES);
+  var COLORS = [
+    ["Red", "#d62828"], ["Orange", "#f28c28"], ["Yellow", "#f2d21b"], ["Green", "#2e9d4f"], ["Blue", "#1f6fd1"],
+    ["Purple", "#7b3fb5"], ["Pink", "#ee6fa6"], ["White", "#ffffff"], ["Black", "#1b1b1b"], ["Gray", "#9aa3ad"],
+    ["Multi/Dye", "conic-gradient(#d62828,#f2d21b,#2e9d4f,#1f6fd1,#7b3fb5,#d62828)"]
+  ];
+  var PLASTICS = ["DX / Base", "Pro / Mid-grade", "Premium", "Glow", "Other / unknown"];
+  var STATUS = {
+    logged: "Logged", contacted: "Owner contacted", claimed: "Claimed / ready for pickup",
+    returned: "Returned", unclaimed: "Unclaimed", disposed: "Sold / donated"
+  };
+  var PUBLIC_STATUS = {
+    logged: "Found", contacted: "Found", claimed: "Claim in progress", returned: "Returned to owner",
+    unclaimed: "Unclaimed", disposed: "Sold / donated"
+  };
+  var NEXT = { logged: ["contacted", "claimed"], contacted: ["claimed"], claimed: ["returned"], unclaimed: ["returned", "disposed"], returned: [], disposed: [] };
+  var NEXT_LABEL = { contacted: "Mark owner contacted", claimed: "Claimed / ready for pickup", returned: "Mark returned", disposed: "Sold / donated" };
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  var ICONS = {
+    search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+    pin: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+    calendar: '<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+    camera: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
+    x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+    check: '<path d="M20 6 9 17l-5-5"/>',
+    info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+    alert: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+    lock: '<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+    phone: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.37 1.9.72 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.35 1.85.59 2.81.72A2 2 0 0 1 22 16.92z"/>',
+    message: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+    mail: '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
+    user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+    plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+    list: '<line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/>',
+    facebook: '<path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>',
+    external: '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+    pencil: '<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',
+    refresh: '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
+    clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+    logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/>'
+  };
+  function ic(n) { return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[n] || "") + "</svg>"; }
+  function $(sel, r) { return (r || document).querySelector(sel); }
+  function $$(sel, r) { return Array.prototype.slice.call((r || document).querySelectorAll(sel)); }
+
+  function fmtDate(s) {
+    if (!s) return "";
+    var p = String(s).slice(0, 10).split("-");
+    if (p.length !== 3) return esc(s);
+    var d = new Date(+p[0], +p[1] - 1, +p[2]);
+    return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  }
+  function todayLocal() {
+    var d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  function colorHex(c) {
+    for (var i = 0; i < COLORS.length; i++) if (COLORS[i][0].toLowerCase() === String(c || "").toLowerCase()) return COLORS[i][1];
+    return "#cfd9e4";
+  }
+  function swatch(c) { return '<span class="ld-swatch" style="background:' + colorHex(c) + '"></span>'; }
+  function courseName(k) { return COURSES[k] ? COURSES[k].name : (k === "any" ? "Any course" : k || ""); }
+  function discTitle(d) {
+    var t = [d.brand, d.mold].filter(Boolean).join(" ");
+    return t || (d.color ? d.color + " disc" : "Disc");
+  }
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
+  function sstore(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) { return null; } }
+
+  var root, API = "", state = {
+    view: "found", course: "", color: "", q: "", discs: [],
+    vol: { actor: "", mode: "", tab: "intake", status: "", course: "", discs: [], session: 0 }
+  };
+  var params = new URLSearchParams(location.search);
+
+  function apiUrl(path) { return API.replace(/\/+$/, "") + path; }
+  function photoUrl(u) { return !u ? "" : (/^https?:/.test(u) ? u : apiUrl(u)); }
+  function api(path, opts) {
+    opts = opts || {};
+    var headers = Object.assign({}, opts.headers || {});
+    if (opts.auth) {
+      var pc = sstore("ld_pass");
+      if (pc) headers["Authorization"] = "Bearer " + pc;
+    }
+    if (opts.json) { headers["Content-Type"] = "application/json"; opts.body = JSON.stringify(opts.json); }
+    var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, opts.timeout || 15000) : null;
+    return fetch(apiUrl(path), {
+      method: opts.method || "GET", headers: headers, body: opts.body, signal: ctrl ? ctrl.signal : undefined,
+      credentials: "same-origin"
+    }).then(function (res) {
+      if (timer) clearTimeout(timer);
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        if (!res.ok) { var err = new Error(data.error || ("Request failed (" + res.status + ")")); err.status = res.status; throw err; }
+        return data;
+      });
+    }, function () { if (timer) clearTimeout(timer); var err = new Error("Network error"); err.network = true; throw err; });
+  }
+
+  // Resize photos on the device before upload (max 1280px, JPEG ~0.82).
+  function resizeImage(file, maxDim, quality) {
+    maxDim = maxDim || 1280; quality = quality || 0.82;
+    function draw(src, w, h) {
+      var scale = Math.min(1, maxDim / Math.max(w, h));
+      var cw = Math.round(w * scale), ch = Math.round(h * scale);
+      var c = document.createElement("canvas"); c.width = cw; c.height = ch;
+      var ctx = c.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, cw, ch); ctx.drawImage(src, 0, 0, cw, ch);
+      return new Promise(function (resolve) { c.toBlob(function (b) { resolve(b || file); }, "image/jpeg", quality); });
+    }
+    function fallback() {
+      return new Promise(function (resolve) {
+        var img = new Image(), url = URL.createObjectURL(file);
+        img.onload = function () { draw(img, img.naturalWidth, img.naturalHeight).then(function (b) { URL.revokeObjectURL(url); resolve(b); }); };
+        img.onerror = function () { URL.revokeObjectURL(url); resolve(file); };
+        img.src = url;
+      });
+    }
+    if (window.createImageBitmap) {
+      return createImageBitmap(file, { imageOrientation: "from-image" }).catch(function () { return createImageBitmap(file); })
+        .then(function (bmp) { return draw(bmp, bmp.width, bmp.height); }).catch(fallback);
+    }
+    return fallback();
+  }
+
+  // ---------- modal: X button, backdrop click, Esc; never full-screen on mobile ----------
+  var modalEl = null, lastFocus = null;
+  function openModal(html, opts) {
+    opts = opts || {};
+    closeModal();
+    lastFocus = document.activeElement;
+    modalEl = document.createElement("div");
+    modalEl.className = "ld-modal";
+    modalEl.setAttribute("role", "dialog");
+    modalEl.setAttribute("aria-modal", "true");
+    if (opts.label) modalEl.setAttribute("aria-label", opts.label);
+    modalEl.innerHTML = '<div class="ld-modal-card">' +
+      '<button type="button" class="ld-modal-x" aria-label="Close">' + ic("x") + "</button>" +
+      '<div class="ld-modal-scroll">' + html + "</div></div>";
+    document.body.appendChild(modalEl);
+    document.documentElement.style.overflow = "hidden";
+    modalEl.addEventListener("mousedown", function (e) { if (e.target === modalEl) closeModal(); });
+    $(".ld-modal-x", modalEl).addEventListener("click", closeModal);
+    var f = $(".ld-modal-body input:not([type=hidden]), .ld-modal-body textarea", modalEl);
+    setTimeout(function () { (f || $(".ld-modal-x", modalEl)).focus({ preventScroll: true }); }, 30);
+    return modalEl;
+  }
+  function closeModal() {
+    if (!modalEl) return;
+    modalEl.remove(); modalEl = null;
+    document.documentElement.style.overflow = "";
+    if (lastFocus && lastFocus.focus) try { lastFocus.focus({ preventScroll: true }); } catch (e) {}
+  }
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && modalEl) closeModal(); });
+
+  function photoBlock(d, pub) {
+    var st = pub ? '<span class="pill ld-status ld-st-' + esc(d.status) + '">' + esc(PUBLIC_STATUS[d.status] || d.status) + "</span>" : "";
+    if (d.photo_url) return '<img src="' + esc(photoUrl(d.photo_url)) + '" alt="' + esc(discTitle(d)) + " found at " + esc(courseName(d.course)) + '" loading="lazy">' + st;
+    return '<div class="ld-nophoto"><div class="ld-disc-ico"><span></span></div>' + (pub ? "No photo" : "") + "</div>" + st;
+  }
+  function courseOptions(sel, anyLabel) {
+    return (anyLabel ? '<option value="">' + esc(anyLabel) + "</option>" : "") + COURSE_KEYS.map(function (k) {
+      return '<option value="' + k + '"' + (k === sel ? " selected" : "") + ">" + esc(COURSES[k].name) + " (" + esc(COURSES[k].town) + ")</option>";
+    }).join("");
+  }
+  function colorChips(name, sel, allowClear) {
+    return '<div class="ld-chips" data-chips="' + name + '">' + COLORS.map(function (c) {
+      return '<button type="button" class="ld-chip" data-color="' + esc(c[0]) + '" aria-pressed="' + (c[0] === sel) + '">' + swatch(c[0]) + esc(c[0]) + "</button>";
+    }).join("") + '</div><input type="hidden" name="' + name + '" value="' + esc(sel || "") + '" data-clearable="' + (allowClear ? "1" : "") + '">';
+  }
+  function bindChips(scope) {
+    $$("[data-chips]", scope).forEach(function (box) {
+      var input = box.nextElementSibling;
+      box.addEventListener("click", function (e) {
+        var b = e.target.closest(".ld-chip"); if (!b) return;
+        var on = b.getAttribute("aria-pressed") === "true";
+        $$(".ld-chip", box).forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
+        if (on && input.getAttribute("data-clearable") === "1") input.value = "";
+        else { b.setAttribute("aria-pressed", "true"); input.value = b.getAttribute("data-color"); }
+      });
+    });
+  }
+  function honeypot() {
+    return '<div class="ld-hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>';
+  }
+  function msg(kind, text) { return '<div class="ld-msg ld-msg-' + kind + '" role="' + (kind === "err" ? "alert" : "status") + '">' + ic(kind === "err" ? "alert" : kind === "ok" ? "check" : "info") + "<div>" + text + "</div></div>"; }
+  function formData(form) {
+    var o = {};
+    Array.prototype.forEach.call(form.elements, function (el) { if (el.name && el.type !== "file" && el.type !== "submit") o[el.name] = el.value; });
+    return o;
+  }
+  function isEmail(s) { return String(s || "").indexOf("@") >= 0; }
+
+  // ---------- fallback ----------
+  function renderFallback() {
+    root.innerHTML = '<div class="ld-wrap"><div class="card ld-fallback">' +
+      '<div><span class="eyebrow">Lost &amp; found discs</span><h2>Online disc lookup is coming soon</h2>' +
+      '<p style="color:var(--muted);margin-top:8px">Until the searchable list is live, found discs are still collected in the drop boxes and posted in each course\'s Facebook group. Check the group for the course where you lost your disc.</p></div>' +
+      '<div class="ld-boxes">' + COURSE_KEYS.map(function (k) {
+        var c = COURSES[k];
+        return '<div class="card ld-box"><h3>' + esc(c.name) + '</h3><span class="pill" style="justify-self:start">' + esc(c.town) + "</span>" +
+          '<p>' + esc(c.box) + "</p>" +
+          '<a href="' + c.fb + '" target="_blank" rel="noopener">' + ic("facebook") + " " + esc(c.name) + " Facebook group " + ic("external") + "</a></div>";
+      }).join("") + "</div>" +
+      '<div class="note-strip">' + ic("info") + "<div><b>Found a disc?</b> Please put it in that course's drop box. <b>Lost one?</b> Check the drop box and the Facebook group for that course.</div></div>" +
+      "</div></div>";
+  }
+
+  // ---------- shell ----------
+  function shell() {
+    var isVol = state.view === "vol";
+    return '<div class="ld-wrap">' +
+      (isVol ? "" : '<div class="ld-toolbar"><div class="ld-tabs" role="tablist">' +
+        '<button type="button" class="ld-tab" role="tab" data-view="found" aria-selected="' + (state.view === "found") + '">' + ic("search") + "Found discs</button>" +
+        '<button type="button" class="ld-tab" role="tab" data-view="report" aria-selected="' + (state.view === "report") + '">' + ic("plus") + "Report a lost disc</button>" +
+        '</div><button type="button" class="ld-vol-link" data-view="vol">' + ic("lock") + "Volunteer / board</button></div>") +
+      '<div id="ld-view"></div>' +
+      (isVol ? "" : '<div class="ld-foot"><span>Phone numbers and full names written on discs are never shown publicly.</span></div>') +
+      "</div>";
+  }
+  function render() {
+    root.innerHTML = shell();
+    var v = $("#ld-view", root);
+    if (state.view === "found") renderFound(v);
+    else if (state.view === "report") renderReport(v);
+    else if (state.view === "vol") renderVolunteer(v);
+  }
+
+  // ---------- public: found list ----------
+  function renderFound(v) {
+    v.innerHTML = '<div class="card ld-filters">' +
+      '<div class="ld-search">' + ic("search") + '<input type="search" id="ld-q" placeholder="Search mold, brand, markings or initials" value="' + esc(state.q) + '" aria-label="Search found discs"></div>' +
+      '<select id="ld-course" aria-label="Filter by course">' + courseOptions(state.course, "All courses") + "</select>" +
+      '<select id="ld-color" aria-label="Filter by color"><option value="">All colors</option>' + COLORS.map(function (c) { return "<option" + (state.color === c[0] ? " selected" : "") + ">" + c[0] + "</option>"; }).join("") + "</select>" +
+      '<button type="button" class="btn btn-ghost btn-sm" id="ld-clear">Clear</button></div>' +
+      '<p class="ld-result-count" id="ld-count" style="margin:14px 2px 10px"></p>' +
+      '<div class="ld-grid" id="ld-grid"><div class="ld-loading">Loading found discs…</div></div>';
+    var qT;
+    $("#ld-q", v).addEventListener("input", function (e) { clearTimeout(qT); var val = e.target.value; qT = setTimeout(function () { state.q = val; loadDiscs(); }, 250); });
+    $("#ld-course", v).addEventListener("change", function (e) { state.course = e.target.value; updateUrl(); loadDiscs(); });
+    $("#ld-color", v).addEventListener("change", function (e) { state.color = e.target.value; loadDiscs(); });
+    $("#ld-clear", v).addEventListener("click", function () { state.q = state.course = state.color = ""; updateUrl(); render(); });
+    loadDiscs();
+  }
+  function updateUrl() {
+    try {
+      var u = new URL(location.href);
+      if (state.course) u.searchParams.set("course", state.course); else u.searchParams.delete("course");
+      history.replaceState(null, "", u.pathname + u.search + u.hash);
+    } catch (e) {}
+  }
+  var loadSeq = 0;
+  function loadDiscs() {
+    var seq = ++loadSeq;
+    var qs = new URLSearchParams();
+    if (state.course) qs.set("course", state.course);
+    if (state.color) qs.set("color", state.color);
+    if (state.q) qs.set("q", state.q);
+    api("/api/discs?" + qs.toString()).then(function (data) {
+      if (seq !== loadSeq) return;
+      state.discs = data.discs || [];
+      drawGrid();
+    }).catch(function (e) {
+      if (seq !== loadSeq) return;
+      if (e.network) return renderFallback();
+      var g = $("#ld-grid", root); if (g) g.innerHTML = '<div class="ld-empty">' + esc(e.message) + "</div>";
+    });
+  }
+  function drawGrid() {
+    var g = $("#ld-grid", root); if (!g) return;
+    var n = state.discs.length;
+    $("#ld-count", root).textContent = n + (n === 1 ? " disc" : " discs") + (state.course ? " at " + courseName(state.course) : "") + (state.color ? " · " + state.color : "") + (state.q ? ' · matching "' + state.q + '"' : "");
+    if (!n) {
+      g.innerHTML = '<div class="ld-empty card"><b style="color:var(--navy)">No matching discs right now.</b><br>Discs are logged when a volunteer empties the drop boxes. You can <a href="#" data-view="report">report a lost disc</a> so we can match it if it turns up.</div>';
+      return;
+    }
+    g.innerHTML = state.discs.map(function (d) {
+      var canClaim = ["logged", "contacted", "unclaimed"].indexOf(d.status) >= 0;
+      return '<article class="card ld-card" data-id="' + d.id + '">' +
+        '<button type="button" class="ld-photo" data-photo="' + d.id + '" aria-label="View photo">' + photoBlock(d, true) + "</button>" +
+        '<div class="ld-body"><div class="ld-id">#' + d.id + "</div>" +
+        '<div class="ld-title">' + esc(discTitle(d)) + "</div>" +
+        '<div class="ld-meta"><span>' + ic("pin") + esc(courseName(d.course)) + "</span><span>" + ic("calendar") + fmtDate(d.found_date) + "</span></div>" +
+        '<div class="ld-meta"><span>' + swatch(d.color) + esc(d.color || "Color not noted") + "</span>" + (d.plastic ? "<span>" + esc(d.plastic) + "</span>" : "") + "</div>" +
+        (d.name_masked ? '<div class="ld-meta"><span>' + ic("user") + "Name on disc: " + esc(d.name_masked) + "</span></div>" : "") +
+        (d.markings ? '<div class="ld-marks">' + esc(d.markings) + "</div>" : "") +
+        (canClaim ? '<button type="button" class="btn btn-primary btn-sm" data-claim="' + d.id + '">That\'s mine</button>'
+          : '<span class="pill ld-st-' + esc(d.status) + '" style="margin-top:auto;align-self:flex-start">' + esc(PUBLIC_STATUS[d.status]) + "</span>") +
+        "</div></article>";
+    }).join("");
+  }
+  function discSummary(d) {
+    return '<dl class="ld-dl"><dt>Course</dt><dd>' + esc(courseName(d.course)) + "</dd><dt>Logged</dt><dd>" + fmtDate(d.found_date) + "</dd>" +
+      "<dt>Color</dt><dd>" + swatch(d.color) + " " + esc(d.color) + "</dd>" +
+      (d.brand || d.mold ? "<dt>Disc</dt><dd>" + esc([d.brand, d.mold].filter(Boolean).join(" ")) + "</dd>" : "") +
+      (d.plastic ? "<dt>Plastic</dt><dd>" + esc(d.plastic) + "</dd>" : "") +
+      (d.name_masked ? "<dt>Name on disc</dt><dd>" + esc(d.name_masked) + "</dd>" : "") +
+      (d.markings ? "<dt>Markings</dt><dd>" + esc(d.markings) + "</dd>" : "") + "</dl>";
+  }
+  function findDisc(id) {
+    var d = state.discs.filter(function (x) { return x.id === id; })[0];
+    if (d) return Promise.resolve(d);
+    return api("/api/discs").then(function (r) { return (r.discs || []).filter(function (x) { return x.id === id; })[0]; });
+  }
+  function openClaim(id) {
+    findDisc(id).then(function (d) {
+      if (!d) return;
+      var html = '<div class="ld-modal-grid"><div class="ld-modal-photo">' + (d.photo_url ? '<img src="' + esc(photoUrl(d.photo_url)) + '" alt="Disc photo">' : photoBlock(d)) + "</div>" +
+        '<div class="ld-modal-body"><div><span class="eyebrow">Claim disc #' + d.id + "</span><h3>Is this your " + esc(discTitle(d)) + "?</h3></div>" +
+        discSummary(d) +
+        '<form class="ld-form" id="ld-claim-form" novalidate>' +
+        '<div class="ld-field"><label for="ld-cn">Your name</label><input id="ld-cn" name="claimant_name" autocomplete="name" required></div>' +
+        '<div class="ld-field"><label for="ld-cc">Phone or email</label><input id="ld-cc" name="contact" required></div>' +
+        '<div class="ld-field"><label for="ld-cd">How can we tell it\'s yours?</label><textarea id="ld-cd" name="description" placeholder="e.g. name/number written on it, initials, dye pattern" required></textarea><span class="ld-hint">Only the board sees this. It helps us confirm the disc is yours.</span></div>' +
+        honeypot() + '<div id="ld-claim-msg"></div>' +
+        '<div class="ld-actions"><button type="submit" class="btn btn-primary">Send claim</button><button type="button" class="btn btn-ghost" data-close>Cancel</button></div>' +
+        "</form></div></div>";
+      var m = openModal(html, { label: "Claim a disc" });
+      $("[data-close]", m).addEventListener("click", closeModal);
+      $("#ld-claim-form", m).addEventListener("submit", function (e) {
+        e.preventDefault();
+        var f = e.target, data = formData(f), out = $("#ld-claim-msg", m);
+        data.disc_id = id;
+        var btn = $("button[type=submit]", f); btn.disabled = true;
+        api("/api/claims", { method: "POST", json: data }).then(function (r) {
+          $(".ld-modal-body", m).innerHTML = '<div><span class="eyebrow">Claim sent</span><h3>Thanks, ' + esc((data.claimant_name || "").split(" ")[0] || "!") + "!</h3></div>" +
+            msg("ok", esc(r.message || "A board volunteer will check your claim and contact you.")) +
+            '<p style="font-size:14px;color:var(--muted)">Please don\'t take a disc from a drop box or pickup spot until a volunteer confirms your claim.</p>' +
+            '<div class="ld-actions"><button type="button" class="btn btn-primary" data-close>Done</button></div>';
+          $("[data-close]", m).addEventListener("click", closeModal);
+        }).catch(function (err) { btn.disabled = false; out.innerHTML = msg("err", esc(err.network ? "Couldn't reach the server. Please try again." : err.message)); });
+      });
+    });
+  }
+  function openPhoto(d) {
+    if (!d || !d.photo_url) return;
+    openModal('<div class="ld-lightbox"><img src="' + esc(photoUrl(d.photo_url)) + '" alt="' + esc(discTitle(d)) + '"></div>', { label: "Disc photo" });
+  }
+
+  // ---------- public: report lost disc ----------
+  function renderReport(v) {
+    v.innerHTML = '<div class="card ld-panel"><h2>Report a lost disc</h2><p class="ld-sub">Tell us what you lost. We\'ll check it against discs that have been turned in and flag possible matches for the board.</p>' +
+      '<form class="ld-form" id="ld-report-form" novalidate>' +
+      '<div class="ld-row"><div class="ld-field"><label for="ld-rc">Course where you lost it</label><select id="ld-rc" name="course">' + courseOptions(state.course) + '<option value="any"' + (state.course ? "" : " selected") + ">Not sure / any course</option></select></div>" +
+      '<div class="ld-field"><label for="ld-rd">Date lost <span class="ld-opt">(approx. is fine)</span></label><input type="date" id="ld-rd" name="lost_date" max="' + todayLocal() + '"></div></div>' +
+      '<div class="ld-field"><span class="ld-label">Color</span>' + colorChips("color", "", true) + "</div>" +
+      '<div class="ld-row"><div class="ld-field"><label for="ld-rb">Brand <span class="ld-opt">(optional)</span></label><input id="ld-rb" name="brand" placeholder="e.g. Innova"></div>' +
+      '<div class="ld-field"><label for="ld-rm">Mold <span class="ld-opt">(optional)</span></label><input id="ld-rm" name="mold" placeholder="e.g. Destroyer"></div></div>' +
+      '<div class="ld-field"><label for="ld-rk">Markings</label><textarea id="ld-rk" name="markings" placeholder="Name, number, initials or anything written on it, dye, stickers, unique marks"></textarea></div>' +
+      '<div class="ld-row"><div class="ld-field"><label for="ld-rn">Your name</label><input id="ld-rn" name="reporter_name" autocomplete="name"></div>' +
+      '<div class="ld-field"><label for="ld-rt">Phone or email</label><input id="ld-rt" name="contact" required></div></div>' +
+      honeypot() + '<div id="ld-report-msg"></div><div id="ld-report-matches"></div>' +
+      '<div class="ld-actions"><button type="submit" class="btn btn-primary">Submit report</button></div>' +
+      '<p class="ld-hint">Your contact info is only visible to LCDGA volunteers.</p></form></div>';
+    bindChips(v);
+    $("#ld-report-form", v).addEventListener("submit", function (e) {
+      e.preventDefault();
+      var f = e.target, data = formData(f), out = $("#ld-report-msg", v), btn = $("button[type=submit]", f);
+      btn.disabled = true; out.innerHTML = "";
+      api("/api/lost-reports", { method: "POST", json: data }).then(function (r) {
+        out.innerHTML = msg("ok", esc(r.message));
+        var mm = r.matches || [];
+        $("#ld-report-matches", v).innerHTML = mm.length ? '<div class="ld-match"><h4>Possible matches already turned in</h4>' +
+          mm.map(function (d) {
+            return '<div class="ld-match-row">' + (d.photo_url ? '<img src="' + esc(photoUrl(d.photo_url)) + '" alt="">' : '<span class="ld-mini-np"></span>') +
+              "<div><b>#" + d.id + " " + esc(discTitle(d)) + "</b> · " + esc(d.color) + "<br>" + esc(courseName(d.course)) + " · logged " + fmtDate(d.found_date) + (d.match_reasons && d.match_reasons.length ? " · " + esc(d.match_reasons.join(", ")) : "") + "</div>" +
+              '<button type="button" class="btn btn-primary btn-sm" data-claim-direct="' + d.id + '">That\'s mine</button></div>';
+          }).join("") + "</div>" : '<p class="ld-hint">No likely matches in the found list yet. Check back, or browse the <a href="#" data-view="found">found discs</a>.</p>';
+        btn.disabled = false;
+      }).catch(function (err) { btn.disabled = false; out.innerHTML = msg("err", esc(err.network ? "Couldn't reach the server. Please try again." : err.message)); });
+    });
+  }
+
+  // ---------- volunteer / board ----------
+  function renderVolunteer(v) {
+    v.innerHTML = '<div class="ld-loading">Checking volunteer access…</div>';
+    api("/api/board/me", { auth: true }).then(function (me) {
+      state.vol.actor = me.actor; state.vol.mode = me.mode;
+      renderVolShell(v);
+    }).catch(function (e) {
+      if (e.network) return renderFallback();
+      renderLogin(v, e.status === 503 ? e.message : "");
+    });
+  }
+  function renderLogin(v, note) {
+    v.innerHTML = '<div class="card ld-panel" style="max-width:460px;margin:0 auto"><h2>Volunteer / board access</h2>' +
+      '<p class="ld-sub">Enter the volunteer passcode to log discs and manage the lost disc log.</p>' +
+      (note ? msg("info", esc(note)) : "") +
+      '<form class="ld-form" id="ld-login"><div class="ld-field"><label for="ld-pass">Passcode</label><input type="password" id="ld-pass" autocomplete="current-password"></div>' +
+      '<div id="ld-login-msg"></div><div class="ld-actions"><button class="btn btn-primary" type="submit">Unlock</button><button class="btn btn-ghost" type="button" data-view="found">Back to found discs</button></div></form></div>';
+    $("#ld-login", v).addEventListener("submit", function (e) {
+      e.preventDefault();
+      sstore("ld_pass", $("#ld-pass", v).value.trim());
+      api("/api/board/me", { auth: true }).then(function () { renderVolunteer(v); }).catch(function (err) {
+        sstore("ld_pass", null);
+        $("#ld-login-msg", v).innerHTML = msg("err", esc(err.message));
+      });
+    });
+  }
+  function renderVolShell(v) {
+    var t = state.vol.tab;
+    v.innerHTML = '<div style="display:grid;gap:16px"><div class="ld-vol-head"><div><b>Lost disc log</b><small>Signed in as ' + esc(state.vol.actor === "volunteer" ? "volunteer (shared passcode)" : state.vol.actor) + "</small></div>" +
+      '<div class="ld-tabs" role="tablist">' +
+      '<button type="button" class="ld-tab" data-vtab="intake" aria-selected="' + (t === "intake") + '">' + ic("camera") + "Log a disc</button>" +
+      '<button type="button" class="ld-tab" data-vtab="log" aria-selected="' + (t === "log") + '">' + ic("list") + "All discs</button>" +
+      '<button type="button" class="ld-tab" data-vtab="claims" aria-selected="' + (t === "claims") + '">Claims<span class="ld-count" id="ld-pc" hidden></span></button>' +
+      '<button type="button" class="ld-tab" data-vtab="reports" aria-selected="' + (t === "reports") + '">Lost reports<span class="ld-count" id="ld-or" hidden></span></button>' +
+      "</div>" +
+      '<div class="ld-actions"><button type="button" class="btn btn-ghost btn-sm" data-view="found">Public view</button>' +
+      (state.vol.mode === "passcode" ? '<button type="button" class="btn btn-ghost btn-sm" id="ld-logout">' + ic("logout") + "Lock</button>" : "") + "</div></div>" +
+      '<div id="ld-vol-body"></div></div>';
+    var lo = $("#ld-logout", v);
+    if (lo) lo.addEventListener("click", function () { sstore("ld_pass", null); renderVolunteer(v); });
+    renderVolTab();
+  }
+  function volError(e) {
+    if (e.status === 401) { sstore("ld_pass", null); renderVolunteer($("#ld-view", root)); return true; }
+    return false;
+  }
+  function renderVolTab() {
+    var b = $("#ld-vol-body", root); if (!b) return;
+    if (state.vol.tab === "intake") renderIntake(b);
+    else if (state.vol.tab === "log") renderLog(b);
+    else if (state.vol.tab === "claims") renderClaims(b);
+    else if (state.vol.tab === "reports") renderReports(b);
+  }
+  function refreshBadges() {
+    api("/api/board/discs", { auth: true }).then(function (d) {
+      var pc = $("#ld-pc", root), or = $("#ld-or", root);
+      if (pc) { pc.hidden = !d.pending_claims; pc.textContent = d.pending_claims; }
+      if (or) { or.hidden = !d.open_reports; or.textContent = d.open_reports; }
+    }).catch(function () {});
+  }
+
+  var intakePhoto = null;
+  function renderIntake(b) {
+    var lastCourse = store("ld_intake_course") || (COURSES[state.course] ? state.course : "indian-park");
+    var lastDate = store("ld_intake_date") || todayLocal();
+    b.innerHTML = '<div class="card ld-panel"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline"><h2>Log a found disc</h2><span class="pill pill-sky" id="ld-session">' + state.vol.session + " logged this session</span></div>" +
+      '<p class="ld-sub">Snap a photo, tap the color, fill in what you can. Course and date stay set for the next disc.</p>' +
+      '<form class="ld-form" id="ld-intake" novalidate>' +
+      '<div class="ld-picker"><div class="ld-picker-prev" id="ld-prev">' + ic("camera") + '</div><div class="ld-picker-btns">' +
+      '<label class="btn btn-primary" for="ld-cam">' + ic("camera") + ' Take photo</label><input type="file" id="ld-cam" accept="image/*" capture="environment">' +
+      '<label class="btn btn-ghost btn-sm" for="ld-lib">Choose from photos</label><input type="file" id="ld-lib" accept="image/*">' +
+      '<span class="ld-hint" id="ld-photo-hint">Photos are shrunk on your phone before upload.</span></div></div>' +
+      '<div class="ld-row"><div class="ld-field"><label for="ld-ic">Course</label><select id="ld-ic" name="course">' + courseOptions(lastCourse) + "</select></div>" +
+      '<div class="ld-field"><label for="ld-idt">Date</label><input type="date" id="ld-idt" name="found_date" value="' + esc(lastDate) + '"></div></div>' +
+      '<div class="ld-field"><span class="ld-label">Color</span>' + colorChips("color", "", false) + "</div>" +
+      '<div class="ld-row ld-row-3"><div class="ld-field"><label for="ld-ib">Brand</label><input id="ld-ib" name="brand" list="ld-brands" autocomplete="off"><datalist id="ld-brands"><option>Innova</option><option>Discraft</option><option>Dynamic Discs</option><option>Latitude 64</option><option>MVP</option><option>Axiom</option><option>Streamline</option><option>Westside</option><option>Prodigy</option><option>Kastaplast</option><option>Gateway</option><option>Clash</option><option>Thought Space</option></datalist></div>' +
+      '<div class="ld-field"><label for="ld-im">Mold</label><input id="ld-im" name="mold" autocomplete="off"></div>' +
+      '<div class="ld-field"><label for="ld-ip">Plastic</label><select id="ld-ip" name="plastic"><option value="">—</option>' + PLASTICS.map(function (p) { return "<option>" + p + "</option>"; }).join("") + "</select></div></div>" +
+      '<div class="ld-row"><div class="ld-field"><label for="ld-in">Name written on disc <span class="ld-opt">(private)</span></label><input id="ld-in" name="name_on_disc" autocomplete="off"></div>' +
+      '<div class="ld-field"><label for="ld-iph">Phone written on disc <span class="ld-opt">(private)</span></label><input id="ld-iph" name="phone_on_disc" type="tel" autocomplete="off" inputmode="tel"></div></div>' +
+      '<div class="ld-row"><div class="ld-field"><label for="ld-ik">Public markings <span class="ld-opt">(no names/phones)</span></label><input id="ld-ik" name="markings" placeholder="e.g. blue dye, tour stamp"></div>' +
+      '<div class="ld-field"><label for="ld-ino">Volunteer notes <span class="ld-opt">(private)</span></label><input id="ld-ino" name="notes"></div></div>' +
+      '<div id="ld-intake-msg"></div><div id="ld-intake-matches"></div>' +
+      '<div class="ld-actions"><button type="submit" class="btn btn-primary" id="ld-save">' + ic("check") + ' Save &amp; next disc</button><button type="button" class="btn btn-ghost" id="ld-reset">Clear form</button></div>' +
+      "</form></div>";
+    intakePhoto = null;
+    bindChips(b);
+    function onFile(e) {
+      var f = e.target.files && e.target.files[0]; if (!f) return;
+      $("#ld-photo-hint", b).textContent = "Preparing photo…";
+      resizeImage(f).then(function (blob) {
+        intakePhoto = blob;
+        $("#ld-prev", b).innerHTML = '<img src="' + URL.createObjectURL(blob) + '" alt="Disc photo preview">';
+        $("#ld-photo-hint", b).textContent = "Photo ready (" + Math.round(blob.size / 1024) + " KB).";
+      });
+    }
+    $("#ld-cam", b).addEventListener("change", onFile);
+    $("#ld-lib", b).addEventListener("change", onFile);
+    $("#ld-ic", b).addEventListener("change", function (e) { store("ld_intake_course", e.target.value); });
+    $("#ld-idt", b).addEventListener("change", function (e) { store("ld_intake_date", e.target.value); });
+    $("#ld-reset", b).addEventListener("click", function () { renderIntake(b); });
+    refreshBadges();
+
+    $("#ld-intake", b).addEventListener("submit", function (e) {
+      e.preventDefault();
+      var f = e.target, out = $("#ld-intake-msg", b), btn = $("#ld-save", b);
+      var fd = new FormData(f);
+      if (!fd.get("color")) { out.innerHTML = msg("err", "Tap the disc color first."); return; }
+      if (intakePhoto) fd.append("photo", intakePhoto, "disc.jpg");
+      store("ld_intake_course", fd.get("course")); store("ld_intake_date", fd.get("found_date"));
+      btn.disabled = true; out.innerHTML = "";
+      api("/api/board/discs", { method: "POST", body: fd, auth: true }).then(function (r) {
+        state.vol.session++;
+        var d = r.disc;
+        renderIntake(b);
+        $("#ld-intake-msg", b).innerHTML = msg("ok", "Saved <b>#" + d.id + "</b> · " + esc(discTitle(d)) + " · " + esc(d.color) + " · " + esc(courseName(d.course)) + ". Ready for the next disc.");
+        var mm = r.report_matches || [];
+        if (mm.length) {
+          $("#ld-intake-matches", b).innerHTML = '<div class="ld-match"><h4>Someone reported losing a similar disc</h4>' + mm.map(function (rp) {
+            return '<div class="ld-match-row"><div><b>' + esc(rp.reporter_name || "Player") + "</b> · " + esc([rp.color, rp.brand, rp.mold].filter(Boolean).join(" ")) +
+              (rp.markings ? "<br>" + esc(rp.markings) : "") + "<br>" + esc(rp.contact) + (rp.lost_date ? " · lost " + fmtDate(rp.lost_date) : "") + "</div>" +
+              '<div class="ld-item-actions">' + contactButtons({ contact: rp.contact, name: rp.reporter_name, color: d.color, brand: d.brand, mold: d.mold, course: d.course, id: d.id }) + "</div></div>";
+          }).join("") + "</div>";
+        }
+      }).catch(function (err) {
+        btn.disabled = false;
+        if (volError(err)) return;
+        out.innerHTML = msg("err", esc(err.message));
+      });
+    });
+  }
+
+  // One-tap contact links with a prefilled message.
+  function ownerMessage(d) {
+    var what = [d.color, d.brand, d.mold].filter(Boolean).join(" ") || "disc";
+    var first = (d.name || "").trim().split(/\s+/)[0];
+    if (!/[a-z]/i.test(first)) first = "";
+    return "Hi" + (first ? " " + first : "") + "! This is LCDGA (Lycoming County Disc Golf). We found your " + what + " at " + courseName(d.course) + " (disc #" + d.id + "). " +
+      "Reply here to arrange pickup. Thanks!";
+  }
+  function contactButtons(d) {
+    // d: { contact, name, color, brand, mold, course, id }
+    var c = String(d.contact || "").trim();
+    if (!c) return "";
+    var body = ownerMessage(d);
+    if (isEmail(c)) {
+      return '<a class="btn btn-primary btn-sm" href="mailto:' + esc(c) + "?subject=" + encodeURIComponent("Your lost disc at " + courseName(d.course) + " (LCDGA)") + "&body=" + encodeURIComponent(body) + '">' + ic("mail") + "Email owner</a>";
+    }
+    var ph = c.replace(/[^\d+]/g, "");
+    if (ph.replace(/\D/g, "").length < 7) return "";
+    var isiOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    return '<a class="btn btn-primary btn-sm" href="sms:' + esc(ph) + (isiOS ? "&" : "?") + "body=" + encodeURIComponent(body) + '">' + ic("message") + "Text owner</a>" +
+      '<a class="btn btn-ghost btn-sm" href="tel:' + esc(ph) + '" aria-label="Call owner" title="Call owner">' + ic("phone") + "</a>";
+  }
+  function discContact(d) { return contactButtons({ contact: d.phone_on_disc, name: d.name_on_disc, color: d.color, brand: d.brand, mold: d.mold, course: d.course, id: d.id }); }
+
+  function renderLog(b) {
+    b.innerHTML = '<div style="display:grid;gap:14px"><div class="ld-stats" id="ld-stats"></div>' +
+      '<div class="card ld-filters" style="grid-template-columns:1fr 1fr auto"><select id="ld-lf-status" aria-label="Status"><option value="">All statuses</option>' +
+      Object.keys(STATUS).map(function (s) { return '<option value="' + s + '"' + (state.vol.status === s ? " selected" : "") + ">" + STATUS[s] + "</option>"; }).join("") +
+      '<option value="overdue"' + (state.vol.status === "overdue" ? " selected" : "") + ">60+ days, still open</option></select>" +
+      '<select id="ld-lf-course" aria-label="Course">' + courseOptions(state.vol.course, "All courses") + "</select>" +
+      '<button type="button" class="btn btn-ghost btn-sm" id="ld-refresh">' + ic("refresh") + "Refresh</button></div>" +
+      '<div class="ld-log" id="ld-log"><div class="ld-loading">Loading log…</div></div></div>';
+    $("#ld-lf-status", b).addEventListener("change", function (e) { state.vol.status = e.target.value; loadLog(); });
+    $("#ld-lf-course", b).addEventListener("change", function (e) { state.vol.course = e.target.value; loadLog(); });
+    $("#ld-refresh", b).addEventListener("click", loadLog);
+    loadLog();
+    refreshBadges();
+  }
+  function loadLog() {
+    var qs = new URLSearchParams();
+    if (state.vol.course) qs.set("course", state.vol.course);
+    if (state.vol.status && state.vol.status !== "overdue") qs.set("status", state.vol.status);
+    api("/api/board/discs?" + qs.toString(), { auth: true }).then(function (d) {
+      state.vol.discs = d.discs || [];
+      var list = state.vol.discs;
+      if (state.vol.status === "overdue") list = list.filter(function (x) { return x.overdue; });
+      var st = $("#ld-stats", root);
+      if (st) {
+        var c = d.counts || {};
+        st.innerHTML = Object.keys(STATUS).map(function (s) {
+          return '<button type="button" class="ld-stat" data-stat="' + s + '" aria-pressed="' + (state.vol.status === s) + '"><b>' + (c[s] || 0) + "</b><span>" + STATUS[s] + "</span></button>";
+        }).join("") + '<button type="button" class="ld-stat ld-alert" data-stat="overdue" aria-pressed="' + (state.vol.status === "overdue") + '"><b>' + (d.overdue_count || 0) + "</b><span>" + (d.unclaimed_days || 60) + "+ days open</span></button>";
+      }
+      drawLog(list);
+    }).catch(function (e) { if (!volError(e)) { var l = $("#ld-log", root); if (l) l.innerHTML = msg("err", esc(e.message)); } });
+  }
+  function statusSelect(d) {
+    return '<select data-status-for="' + d.id + '" aria-label="Change status for disc #' + d.id + '">' + Object.keys(STATUS).map(function (s) {
+      return '<option value="' + s + '"' + (s === d.status ? " selected" : "") + ">" + STATUS[s] + "</option>";
+    }).join("") + "</select>";
+  }
+  function drawLog(list) {
+    var l = $("#ld-log", root); if (!l) return;
+    if (!list.length) { l.innerHTML = '<div class="card ld-empty">No discs match this filter.</div>'; return; }
+    l.innerHTML = list.map(function (d) {
+      var next = (NEXT[d.status] || []).map(function (s) { return '<button type="button" class="btn btn-sm ' + (s === "returned" ? "btn-yellow" : "btn-primary") + '" data-set-status="' + s + '" data-id="' + d.id + '">' + NEXT_LABEL[s] + "</button>"; }).join("");
+      if (d.overdue) next = '<button type="button" class="btn btn-sm btn-ghost" data-set-status="unclaimed" data-id="' + d.id + '">Mark unclaimed</button>' + next;
+      return '<article class="card ld-item" data-id="' + d.id + '">' +
+        '<button type="button" class="ld-thumb" data-photo-board="' + d.id + '">' + photoBlock(d) + "</button>" +
+        '<div class="ld-item-main"><div class="ld-badges"><span class="pill ld-st-' + d.status + '">' + STATUS[d.status] + "</span>" +
+        (d.overdue ? '<span class="pill ld-overdue">' + ic("clock") + d.age_days + " days, review</span>" : "") +
+        (d.pending_claims ? '<span class="pill pill-yellow">' + d.pending_claims + " pending claim" + (d.pending_claims > 1 ? "s" : "") + "</span>" : "") + "</div>" +
+        '<div class="ld-title">#' + d.id + " · " + esc(discTitle(d)) + "</div>" +
+        '<div class="ld-meta"><span>' + ic("pin") + esc(courseName(d.course)) + "</span><span>" + ic("calendar") + fmtDate(d.found_date) + "</span><span>" + swatch(d.color) + esc(d.color) + "</span>" + (d.plastic ? "<span>" + esc(d.plastic) + "</span>" : "") + "</div>" +
+        (d.markings ? '<div class="ld-marks">' + esc(d.markings) + "</div>" : "") + "</div>" +
+        '<div class="ld-item-side"><div class="ld-private">' +
+        (d.name_on_disc ? "<span>" + ic("user") + esc(d.name_on_disc) + "</span>" : '<span style="color:var(--faint,#8695a7)">No name on disc</span>') +
+        (d.phone_on_disc ? "<span>" + ic("phone") + esc(d.phone_on_disc) + "</span>" : '<span style="color:var(--faint,#8695a7)">No phone</span>') + "</div>" +
+        (d.notes ? '<div class="ld-hint">Note: ' + esc(d.notes) + "</div>" : "") +
+        '<div class="ld-hint">Last updated by ' + esc(d.updated_by || "volunteer") + "</div></div>" +
+        '<div class="ld-item-actions">' + discContact(d) + next +
+        '<button type="button" class="btn btn-ghost btn-sm" data-edit="' + d.id + '">' + ic("pencil") + "Details</button>" + statusSelect(d) + "</div></article>";
+    }).join("");
+  }
+  function setStatus(id, status) {
+    return api("/api/board/discs/" + id, { method: "PATCH", json: { status: status }, auth: true }).then(function () { loadLog(); }).catch(function (e) { if (!volError(e)) alert(e.message); });
+  }
+
+  function openEdit(id) {
+    api("/api/board/discs/" + id, { auth: true }).then(function (r) {
+      var d = r.disc;
+      var html = '<div class="ld-modal-body ld-modal-simple"><div><span class="eyebrow">Disc #' + d.id + '</span><h3>' + esc(discTitle(d)) + "</h3></div>" +
+        '<div class="ld-badges"><span class="pill ld-st-' + d.status + '">' + STATUS[d.status] + "</span>" + (d.overdue ? '<span class="pill ld-overdue">' + d.age_days + " days</span>" : "") + "</div>" +
+        (d.photo_url ? '<img src="' + esc(photoUrl(d.photo_url)) + '" alt="" style="max-height:220px;border-radius:12px;object-fit:contain;background:var(--navy-2,#122540);width:100%">' : "") +
+        '<form class="ld-form" id="ld-edit"><div class="ld-row"><div class="ld-field"><label>Course</label><select name="course">' + courseOptions(d.course) + "</select></div>" +
+        '<div class="ld-field"><label>Date</label><input type="date" name="found_date" value="' + esc(d.found_date) + '"></div></div>' +
+        '<div class="ld-row ld-row-3"><div class="ld-field"><label>Color</label><select name="color">' + COLORS.map(function (c) { return "<option" + (c[0] === d.color ? " selected" : "") + ">" + c[0] + "</option>"; }).join("") + (COLORS.some(function (c) { return c[0] === d.color; }) ? "" : "<option selected>" + esc(d.color) + "</option>") + "</select></div>" +
+        '<div class="ld-field"><label>Brand</label><input name="brand" value="' + esc(d.brand) + '"></div><div class="ld-field"><label>Mold</label><input name="mold" value="' + esc(d.mold) + '"></div></div>' +
+        '<div class="ld-row"><div class="ld-field"><label>Plastic</label><input name="plastic" value="' + esc(d.plastic) + '"></div><div class="ld-field"><label>Status</label><select name="status">' + Object.keys(STATUS).map(function (s) { return '<option value="' + s + '"' + (s === d.status ? " selected" : "") + ">" + STATUS[s] + "</option>"; }).join("") + "</select></div></div>" +
+        '<div class="ld-row"><div class="ld-field"><label>Name on disc (private)</label><input name="name_on_disc" value="' + esc(d.name_on_disc) + '"></div><div class="ld-field"><label>Phone on disc (private)</label><input name="phone_on_disc" value="' + esc(d.phone_on_disc) + '"></div></div>' +
+        '<div class="ld-field"><label>Public markings</label><input name="markings" value="' + esc(d.markings) + '"></div>' +
+        '<div class="ld-field"><label>Volunteer notes (private)</label><textarea name="notes">' + esc(d.notes) + "</textarea></div>" +
+        '<div class="ld-row"><div class="ld-field"><label>Returned to</label><input name="returned_to" value="' + esc(d.returned_to) + '"></div><div class="ld-field"><label>Return method</label><input name="return_method" value="' + esc(d.return_method) + '" placeholder="e.g. picked up, league, mailed"></div></div>' +
+        '<div class="ld-field"><label>Replace photo</label><input type="file" name="photo" accept="image/*"></div>' +
+        '<div id="ld-edit-msg"></div><div class="ld-actions"><button class="btn btn-primary" type="submit">Save changes</button><button class="btn btn-ghost" type="button" data-close>Close</button></div></form>' +
+        ((r.claims || []).length ? "<div><h4 style='font-size:14px;margin-bottom:6px'>Claims</h4>" + r.claims.map(function (c) { return '<div class="ld-hint">' + esc(c.claimant_name) + " · " + esc(c.contact) + " · " + esc(c.status) + " — “" + esc(c.description) + "”</div>"; }).join("") + "</div>" : "") +
+        ((r.report_matches || []).length ? '<div class="ld-match"><h4>Possible lost-disc reports</h4>' + r.report_matches.map(function (rp) { return '<div class="ld-match-row"><div><b>' + esc(rp.reporter_name || "Player") + "</b> · " + esc(rp.contact) + "<br>" + esc([rp.color, rp.brand, rp.mold].filter(Boolean).join(" ")) + (rp.markings ? " · " + esc(rp.markings) : "") + "</div></div>"; }).join("") + "</div>" : "") +
+        ((r.audit || []).length ? "<div><h4 style='font-size:14px;margin-bottom:6px'>History</h4>" + r.audit.map(function (a) { return '<div class="ld-hint">' + esc(fmtUtc(a.at)) + " · " + esc(a.actor) + " · " + esc(a.action) + " " + esc(a.detail) + "</div>"; }).join("") + "</div>" : "") +
+        "</div>";
+      var m = openModal(html, { label: "Disc details" });
+      $("[data-close]", m).addEventListener("click", closeModal);
+      $("#ld-edit", m).addEventListener("submit", function (e) {
+        e.preventDefault();
+        var f = e.target, fd = new FormData(f), file = fd.get("photo");
+        var btn = $("button[type=submit]", f); btn.disabled = true;
+        var send;
+        if (file && file.size) {
+          send = resizeImage(file).then(function (bl) { fd.set("photo", bl, "disc.jpg"); return api("/api/board/discs/" + id, { method: "PATCH", body: fd, auth: true }); });
+        } else {
+          fd.delete("photo");
+          var o = {}; fd.forEach(function (v, k) { o[k] = v; });
+          send = api("/api/board/discs/" + id, { method: "PATCH", json: o, auth: true });
+        }
+        send.then(function () { closeModal(); loadLog(); }).catch(function (err) { btn.disabled = false; $("#ld-edit-msg", m).innerHTML = msg("err", esc(err.message)); });
+      });
+    }).catch(function (e) { volError(e); });
+  }
+  function fmtUtc(s) {
+    if (!s) return "";
+    var d = new Date(String(s).replace(" ", "T") + "Z");
+    return isNaN(d) ? s : d.toLocaleString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + " ET";
+  }
+
+  function renderClaims(b) {
+    b.innerHTML = '<div class="ld-claims" id="ld-claims"><div class="ld-loading">Loading claims…</div></div>';
+    refreshBadges();
+    api("/api/board/claims", { auth: true }).then(function (r) {
+      var list = r.claims || [];
+      var el = $("#ld-claims", root); if (!el) return;
+      if (!list.length) { el.innerHTML = '<div class="card ld-empty">No claims yet. When someone taps "That\'s mine" on a found disc, it shows up here for review.</div>'; return; }
+      el.innerHTML = list.map(function (c) {
+        var pend = c.status === "pending";
+        return '<article class="card ld-claim"><button type="button" class="ld-thumb" data-photo-url="' + esc(c.photo_url || "") + '">' + photoBlock(c) + "</button>" +
+          '<div><div class="ld-badges"><span class="pill ' + (pend ? "pill-yellow" : c.status === "approved" ? "pill-green" : "") + '">' + esc(c.status) + "</span><span class=\"pill ld-st-" + esc(c.disc_status) + "\">Disc: " + esc(STATUS[c.disc_status] || c.disc_status) + "</span></div>" +
+          "<h4 style='margin-top:6px'>" + esc(c.claimant_name) + ' <span style="font-weight:500;color:var(--muted)">claims #' + c.disc_id + " " + esc([c.color, c.brand, c.mold].filter(Boolean).join(" ")) + "</span></h4>" +
+          "<p>" + esc(c.contact) + " · sent " + fmtDate(c.created_at) + " · " + esc(courseName(c.course)) + "</p>" +
+          '<div class="ld-compare"><div><b>Claimant says</b>' + esc(c.description) + "</div><div><b>On the disc (private)</b>" + esc([c.name_on_disc, c.phone_on_disc].filter(Boolean).join(" · ") || "No name/phone recorded") + (c.markings ? "<br>" + esc(c.markings) : "") + "</div></div>" +
+          (c.reviewed_by ? '<p class="ld-hint">Reviewed by ' + esc(c.reviewed_by) + "</p>" : "") + "</div>" +
+          '<div class="ld-item-actions">' + (pend ? '<button type="button" class="btn btn-primary btn-sm" data-claim-action="approve" data-id="' + c.id + '">' + ic("check") + 'Approve</button><button type="button" class="btn btn-ghost btn-sm" data-claim-action="reject" data-id="' + c.id + '">Reject</button>'
+            : '<button type="button" class="btn btn-ghost btn-sm" data-claim-action="reopen" data-id="' + c.id + '">Reopen</button>') +
+          contactButtons({ contact: c.contact, name: c.claimant_name, color: c.color, brand: c.brand, mold: c.mold, course: c.course, id: c.disc_id }) +
+          "</div></article>";
+      }).join("");
+    }).catch(function (e) { if (!volError(e)) $("#ld-claims", root).innerHTML = msg("err", esc(e.message)); });
+  }
+
+  function renderReports(b) {
+    b.innerHTML = '<div class="ld-claims" id="ld-reports"><div class="ld-loading">Loading lost reports…</div></div>';
+    refreshBadges();
+    api("/api/board/reports", { auth: true }).then(function (r) {
+      var list = r.reports || [];
+      var el = $("#ld-reports", root); if (!el) return;
+      if (!list.length) { el.innerHTML = '<div class="card ld-empty">No lost disc reports yet.</div>'; return; }
+      el.innerHTML = list.map(function (rp) {
+        return '<article class="card ld-claim" style="grid-template-columns:minmax(0,1fr) auto"><div><div class="ld-badges"><span class="pill ' + (rp.status === "open" ? "pill-sky" : rp.status === "matched" ? "pill-green" : "") + '">' + esc(rp.status) + "</span><span class=\"pill\">" + esc(rp.course_name) + "</span></div>" +
+          "<h4 style='margin-top:6px'>" + esc(rp.reporter_name || "Player") + ' <span style="font-weight:500;color:var(--muted)">lost ' + esc([rp.color, rp.brand, rp.mold].filter(Boolean).join(" ") || "a disc") + "</span></h4>" +
+          "<p>" + esc(rp.contact) + (rp.lost_date ? " · lost " + fmtDate(rp.lost_date) : "") + " · reported " + fmtDate(rp.created_at) + "</p>" +
+          (rp.markings ? '<div class="ld-desc">' + esc(rp.markings) + "</div>" : "") +
+          ((rp.matches || []).length ? '<div class="ld-match" style="margin-top:8px"><h4>Possible matches in the found log</h4>' + rp.matches.map(function (d) {
+            return '<div class="ld-match-row">' + (d.photo_url ? '<img src="' + esc(photoUrl(d.photo_url)) + '" alt="">' : '<span class="ld-mini-np"></span>') +
+              "<div><b>#" + d.id + " " + esc(discTitle(d)) + "</b> · " + esc(d.color) + " · " + esc(courseName(d.course)) + " · " + esc(STATUS[d.status]) + (d.name_on_disc ? "<br>Name on disc: " + esc(d.name_on_disc) : "") + (d.why && d.why.length ? "<br><span class='ld-hint'>" + esc(d.why.join(", ")) + "</span>" : "") + "</div>" +
+              (rp.status === "open" ? '<button type="button" class="btn btn-primary btn-sm" data-report-match="' + rp.id + '" data-disc="' + d.id + '">Link match</button>' : "") + "</div>";
+          }).join("") + "</div>" : "") +
+          (rp.matched_disc_id ? '<p class="ld-hint">Linked to disc #' + rp.matched_disc_id + "</p>" : "") + "</div>" +
+          '<div class="ld-item-actions">' + contactButtons({ contact: rp.contact, name: rp.reporter_name, color: rp.color, brand: rp.brand, mold: rp.mold, course: rp.course, id: rp.matched_disc_id || "" }) +
+          (rp.status === "open" ? '<button type="button" class="btn btn-ghost btn-sm" data-report-status="closed" data-id="' + rp.id + '">Close</button>' : '<button type="button" class="btn btn-ghost btn-sm" data-report-status="open" data-id="' + rp.id + '">Reopen</button>') + "</div></article>";
+      }).join("");
+    }).catch(function (e) { if (!volError(e)) $("#ld-reports", root).innerHTML = msg("err", esc(e.message)); });
+  }
+
+  // ---------- events ----------
+  function setView(v) {
+    state.view = v;
+    try {
+      var u = new URL(location.href);
+      if (v === "vol") u.searchParams.set("volunteer", ""); else u.searchParams.delete("volunteer");
+      var s = u.searchParams.toString().replace(/volunteer=(?=&|$)/g, "volunteer");
+      history.replaceState(null, "", u.pathname + (s ? "?" + s : "") + (v === "report" ? "#report" : ""));
+    } catch (e) {}
+    render();
+    root.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function bindRoot() {
+    root.addEventListener("click", function (e) {
+      var t = e.target.closest("button, a"); if (!t) return;
+      if (t.hasAttribute("data-view")) { e.preventDefault(); setView(t.getAttribute("data-view")); return; }
+      if (t.hasAttribute("data-claim")) { openClaim(+t.getAttribute("data-claim")); return; }
+      if (t.hasAttribute("data-claim-direct")) { openClaim(+t.getAttribute("data-claim-direct")); return; }
+      if (t.hasAttribute("data-photo")) { var pid = +t.getAttribute("data-photo"); openPhoto(state.discs.filter(function (d) { return d.id === pid; })[0]); return; }
+      if (t.hasAttribute("data-photo-board")) { var bid = +t.getAttribute("data-photo-board"); openPhoto(state.vol.discs.filter(function (d) { return d.id === bid; })[0]); return; }
+      if (t.hasAttribute("data-photo-url")) { var u = t.getAttribute("data-photo-url"); if (u) openModal('<div class="ld-lightbox"><img src="' + esc(photoUrl(u)) + '" alt="Disc photo"></div>'); return; }
+      if (t.hasAttribute("data-vtab")) {
+        state.vol.tab = t.getAttribute("data-vtab");
+        $$("[data-vtab]", root).forEach(function (x) { x.setAttribute("aria-selected", String(x === t)); });
+        renderVolTab(); return;
+      }
+      if (t.hasAttribute("data-stat")) { var s = t.getAttribute("data-stat"); state.vol.status = state.vol.status === s ? "" : s; renderLog($("#ld-vol-body", root)); return; }
+      if (t.hasAttribute("data-set-status")) { setStatus(+t.getAttribute("data-id"), t.getAttribute("data-set-status")); return; }
+      if (t.hasAttribute("data-edit")) { openEdit(+t.getAttribute("data-edit")); return; }
+      if (t.hasAttribute("data-claim-action")) {
+        api("/api/board/claims/" + t.getAttribute("data-id"), { method: "PATCH", json: { action: t.getAttribute("data-claim-action") }, auth: true })
+          .then(function () { renderClaims($("#ld-vol-body", root)); }).catch(function (err) { if (!volError(err)) alert(err.message); });
+        return;
+      }
+      if (t.hasAttribute("data-report-match")) {
+        api("/api/board/reports/" + t.getAttribute("data-report-match"), { method: "PATCH", json: { status: "matched", matched_disc_id: +t.getAttribute("data-disc") }, auth: true })
+          .then(function () { renderReports($("#ld-vol-body", root)); }).catch(function (err) { if (!volError(err)) alert(err.message); });
+        return;
+      }
+      if (t.hasAttribute("data-report-status")) {
+        api("/api/board/reports/" + t.getAttribute("data-id"), { method: "PATCH", json: { status: t.getAttribute("data-report-status") }, auth: true })
+          .then(function () { renderReports($("#ld-vol-body", root)); }).catch(function (err) { if (!volError(err)) alert(err.message); });
+        return;
+      }
+    });
+    root.addEventListener("change", function (e) {
+      var s = e.target.closest("[data-status-for]");
+      if (s) setStatus(+s.getAttribute("data-status-for"), s.value);
+    });
+  }
+
+  function init() {
+    root = document.getElementById("lost-discs-app");
+    if (!root) return;
+    API = (root.getAttribute("data-api") || API_BASE_DEFAULT || "").trim();
+    var c = params.get("course") || "";
+    if (COURSES[c]) state.course = c;
+    if (params.has("volunteer") || location.hash === "#volunteer") state.view = "vol";
+    else if (location.hash === "#report") state.view = "report";
+    bindRoot();
+    if (!API) return renderFallback();
+    root.innerHTML = '<div class="ld-loading">Loading lost &amp; found…</div>';
+    api("/api/health", { timeout: 8000 }).then(function () { render(); }).catch(function () { renderFallback(); });
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+})();
