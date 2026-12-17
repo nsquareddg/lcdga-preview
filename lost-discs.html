@@ -21,7 +21,7 @@
     <a href="index.html#new-players">New Players</a>
     <a href="index.html#about">About</a>
     <a href="lost-discs.html" class="nav-lost" aria-current="page">Lost Discs</a>
-    <a class="nav-cta" href="board-portal.html">Board login</a>
+    <a class="nav-cta" href="board-portal.html">Board Portal</a>
   </nav>
 </div></header>
 <section class="page-hero ld-hero"><div class="container">
@@ -60,8 +60,10 @@
 </div></section>
 
 <section class="sec sec-soft ld-log-sec" id="lost-disc-log"><div class="container">
-  <!-- Lost discs app (drop-in). Leave data-api="" until the Cloudflare Worker is approved & deployed: shows the Facebook-group fallback. -->
-  <div id="lost-discs-app" data-api=""></div>
+  <!-- Lost discs app (drop-in). data-api="demo" = in-browser demo with sample data saved in this browser (board demo).
+       When going live, switch data-api to the deployed Cloudflare Worker URL (e.g. https://lcdga-lost-discs-api.<subdomain>.workers.dev).
+       data-api="" shows the "coming soon" Facebook-group fallback. -->
+  <div id="lost-discs-app" data-api="demo"></div>
 </div></section>
 <footer class="site-footer" id="board-login"><div class="container">
   <div class="footer-grid">
@@ -84,7 +86,7 @@
       <li><a href="https://www.discgolfscene.com/club/10931/lycoming-county-disc-golf-association" target="_blank" rel="noopener">Disc Golf Scene club</a></li>
       <li><a href="mailto:lcdga2022@gmail.com">lcdga2022@gmail.com</a></li></ul></div>
   </div>
-  <div class="footer-bottom"><span><a href="board-portal.html">Board login</a> <small class="bp-demo-note">(portal preview, demo)</small></span><span>© Lycoming County Disc Golf Association</span></div>
+  <div class="footer-bottom"><span><a href="board-portal.html">Board Portal</a> <small class="bp-demo-note">(preview demo)</small></span><span>© Lycoming County Disc Golf Association</span></div>
   <p class="footer-credit">Site created and managed by Nick Hannan.</p>
 </div></footer>
 <script src="site.js"></script>

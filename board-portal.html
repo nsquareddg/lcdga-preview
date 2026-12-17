@@ -20,10 +20,10 @@
     <a href="index.html#new-players">New Players</a>
     <a href="index.html#about">About</a>
     <a href="lost-discs.html" class="nav-lost">Lost Discs</a>
-    <a class="nav-cta" href="board-portal.html">Board login</a>
+    <a class="nav-cta" href="board-portal.html">Board Portal</a>
   </nav>
 </div></header>
-<div class="bp-banner" role="note"><div class="container"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><b>Board Portal Preview · Demo Mode (Sample Data)</b><span>Everything on this page is made-up example data for demoing to the LCDGA board. Nothing here is a live club record, and changes are not saved.</span></div></div>
+<div class="bp-banner" role="note"><div class="container"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><b>Board Portal Preview · Demo Mode (Sample Data)</b><span>Everything on this page is made-up example data for demoing to the LCDGA board. Nothing here is a live club record. Lost disc demo entries are saved only in this browser.</span></div></div>
 
 <section class="page-hero bp-hero"><div class="container">
   <div class="crumbs"><a href="index.html">Home</a><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg><span>Board Portal</span></div>
@@ -52,35 +52,48 @@
 </section>
 
 <!-- 2. Lost discs -->
-<section class="bp-sec" id="lost-discs"><div class="bp-head"><span class="bp-num">2</span><div><h2>Lost Discs Tracking System</h2><p>Discs turned in at the course drop boxes. <span class="bp-sample">Sample</span> rows.</p></div></div>
-  <div class="bp-tools">
-    <label class="bp-search"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input type="search" id="bp-ld-q" placeholder="Search disc, color or course" aria-label="Search lost discs"></label>
-    <div class="bp-tabs" role="group" aria-label="Filter by course" data-group="ld">
-      <button type="button" class="on" data-v="all">All</button><button type="button" data-v="Indian Park">Indian Park</button><button type="button" data-v="Lime Bluff">Lime Bluff</button><button type="button" data-v="Willowan">Willowan</button></div>
-    <label class="bp-sel">Status <select id="bp-ld-status" aria-label="Filter by status"><option value="all">All statuses</option><option>Logged</option><option>Contacted</option><option>Returned</option></select></label>
+<section class="bp-sec" id="lost-discs"><div class="bp-head"><span class="bp-num">2</span><div><h2>Lost Discs Tracking System</h2><p>Discs turned in at the course drop boxes, “That’s mine” claims and lost-disc reports from the <a href="lost-discs.html">Lost Discs page</a>. <span class="bp-sample">Sample</span> data, synced with the Lost Discs demo in this browser.</p></div></div>
+  <div class="bp-ld-bar">
+    <span class="bp-ld-demo"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><b>Demo Mode · Sample Data</b> <small>(saved in this browser)</small></span>
+    <span class="bp-ld-links"><a class="btn btn-ghost btn-sm" href="lost-discs.html?volunteer">Open volunteer intake →</a><button type="button" class="btn btn-ghost btn-sm" id="bp-ld-reset">Reset demo</button></span>
   </div>
-  <div class="tbl-wrap"><table class="tbl bp-tbl" id="bp-ld-table"><thead><tr><th>Disc</th><th>Color</th><th>Course</th><th>Date logged</th><th>Status</th><th><span class="bp-priv-d">Owner contact</span><span class="bp-lock-m">Contact</span></th></tr></thead><tbody>
-    <tr data-course="Indian Park" data-status="Logged"><td><b>Innova Destroyer</b> <span class="bp-sample">Sample</span></td><td>Blue</td><td>Indian Park</td><td>Jun 3, 2027</td><td><span class="bp-st st-logged">Logged</span></td><td class="bp-priv"><span class="bp-priv-d"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Private</span><span class="bp-lock-m" title="Private, board login only" aria-label="Private, board login only"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span></td></tr>
-    <tr data-course="Lime Bluff" data-status="Contacted"><td><b>Discraft Buzzz</b> <span class="bp-sample">Sample</span></td><td>Pink</td><td>Lime Bluff</td><td>Jun 1, 2027</td><td><span class="bp-st st-contacted">Contacted</span></td><td class="bp-priv"><span class="bp-priv-d"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Private</span><span class="bp-lock-m" title="Private, board login only" aria-label="Private, board login only"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span></td></tr>
-    <tr data-course="Willowan" data-status="Returned"><td><b>MVP Trail</b> <span class="bp-sample">Sample</span></td><td>Yellow</td><td>Willowan</td><td>May 28, 2027</td><td><span class="bp-st st-returned">Returned</span></td><td class="bp-priv"><span class="bp-priv-d"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Private</span><span class="bp-lock-m" title="Private, board login only" aria-label="Private, board login only"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span></td></tr>
-    <tr data-course="Indian Park" data-status="Contacted"><td><b>Latitude 64 River</b> <span class="bp-sample">Sample</span></td><td>White</td><td>Indian Park</td><td>May 25, 2027</td><td><span class="bp-st st-contacted">Contacted</span></td><td class="bp-priv"><span class="bp-priv-d"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Private</span><span class="bp-lock-m" title="Private, board login only" aria-label="Private, board login only"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span></td></tr>
-    <tr data-course="Lime Bluff" data-status="Logged"><td><b>Dynamic Discs Judge</b> <span class="bp-sample">Sample</span></td><td>Orange</td><td>Lime Bluff</td><td>May 22, 2027</td><td><span class="bp-st st-logged">Logged</span></td><td class="bp-priv"><span class="bp-priv-d"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Private</span><span class="bp-lock-m" title="Private, board login only" aria-label="Private, board login only"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span></td></tr>
-    <tr data-course="Willowan" data-status="Logged"><td><b>Innova Leopard</b> <span class="bp-sample">Sample</span></td><td>Green</td><td>Willowan</td><td>May 19, 2027</td><td><span class="bp-st st-logged">Logged</span></td><td class="bp-priv"><span class="bp-priv-d"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Private</span><span class="bp-lock-m" title="Private, board login only" aria-label="Private, board login only"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span></td></tr>
-    <tr data-course="Indian Park" data-status="Returned"><td><b>Discraft Zone</b> <span class="bp-sample">Sample</span></td><td>Red</td><td>Indian Park</td><td>May 14, 2027</td><td><span class="bp-st st-returned">Returned</span></td><td class="bp-priv"><span class="bp-priv-d"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Private</span><span class="bp-lock-m" title="Private, board login only" aria-label="Private, board login only"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span></td></tr>
-  </tbody></table></div>
+  <div class="bp-tabs bp-ld-sub" role="tablist" aria-label="Lost discs views">
+    <button type="button" role="tab" class="on" data-sub="found" aria-selected="true">Found Discs Log <span class="bp-cnt" id="bp-cnt-found">0</span></button>
+    <button type="button" role="tab" data-sub="claims" aria-selected="false">Pending Claims <span class="bp-cnt" id="bp-cnt-claims">0</span></button>
+    <button type="button" role="tab" data-sub="reports" aria-selected="false">Lost Reports <span class="bp-cnt" id="bp-cnt-reports">0</span></button>
+  </div>
+  <div class="bp-ld-pane" data-pane="found">
+  <div class="bp-tools">
+    <label class="bp-search"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input type="search" id="bp-ld-q" placeholder="Search disc, color, name or course" aria-label="Search lost discs"></label>
+    <div class="bp-tabs" role="group" aria-label="Filter by course" data-group="ld">
+      <button type="button" class="on" data-v="all">All</button><button type="button" data-v="indian-park">Indian Park</button><button type="button" data-v="lime-bluff">Lime Bluff</button><button type="button" data-v="willowan">Willowan</button></div>
+    <label class="bp-sel">Status <select id="bp-ld-status" aria-label="Filter by status"><option value="all">All statuses</option><option value="logged">Logged</option><option value="contacted">Owner contacted</option><option value="claimed">Claimed / ready for pickup</option><option value="returned">Returned</option><option value="unclaimed">Unclaimed</option><option value="disposed">Sold / donated</option></select></label>
+  </div>
+  <div class="tbl-wrap"><table class="tbl bp-tbl bp-ld-tbl" id="bp-ld-table"><thead><tr><th>Disc</th><th>Color</th><th>Course</th><th>Date logged</th><th>Status</th><th><span class="bp-priv-d">Owner contact</span><span class="bp-lock-m">Contact</span></th></tr></thead><tbody></tbody></table></div>
   <p class="bp-empty" id="bp-ld-empty" hidden>No sample discs match those filters.</p>
   <p class="bp-note"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Owners’ names and private phone numbers (the “Owner contact” column) live behind board login and are never shown on the public site.</p>
+  </div>
+  <div class="bp-ld-pane" data-pane="claims" hidden><div class="bp-ld-cards" id="bp-ld-claims"></div></div>
+  <div class="bp-ld-pane" data-pane="reports" hidden><div class="bp-ld-cards" id="bp-ld-reports"></div></div>
+  <p class="bp-ld-msg" id="bp-ld-msg" role="status" aria-live="polite"></p>
 </section>
 
 <!-- 3. Maintenance -->
-<section class="bp-sec" id="maintenance"><div class="bp-head"><span class="bp-num">3</span><div><h2>Course Maintenance Logs</h2><p>Work done and work still needed at all three courses. <span class="bp-sample">Sample</span> entries.</p></div></div>
+<section class="bp-sec" id="maintenance"><div class="bp-head"><span class="bp-num">3</span><div><h2>Course Maintenance Logs</h2><p>Work done and work still needed at all three courses. Indian Park entries are from the real Nov 29, 2026 maintenance walk-through; Lime Bluff and Willowan entries are <span class="bp-sample">Sample</span> data.</p></div></div>
   <div class="bp-tabs" role="group" aria-label="Filter maintenance by course" data-group="mt">
     <button type="button" class="on" data-v="all">All</button><button type="button" data-v="Indian Park">Indian Park</button><button type="button" data-v="Lime Bluff">Lime Bluff</button><button type="button" data-v="Willowan">Willowan</button></div>
   <ul class="bp-list" id="bp-mt">
-    <li class="bp-card" data-course="Indian Park"><div class="bp-li-top"><span class="pill">Indian Park · Sample</span><span class="bp-date">Jun 5, 2027</span></div><b>Trimmed branches on holes 4 and 6</b><p class="bp-muted">Done by volunteers (sample).</p></li>
+    <li class="bp-card bp-mt-real" data-course="Indian Park"><div class="bp-li-top"><span class="bp-mt-tags"><span class="pill">Indian Park</span><span class="bp-prio pr-urgent">Urgent</span></span><span class="bp-date">Nov 29, 2026</span></div><b>Basket light cages hanging by one zip tie (4 baskets)</b><p class="bp-muted">Holes 10 short, 11 short, 13, 18.</p></li>
+    <li class="bp-card bp-mt-real" data-course="Indian Park"><div class="bp-li-top"><span class="bp-mt-tags"><span class="pill">Indian Park</span><span class="bp-prio pr-high">High</span></span><span class="bp-date">Nov 29, 2026</span></div><b>Missing basket light cages (20 baskets)</b><p class="bp-muted">Holes 3, 4, 5, 6 (short &amp; long), 7 (short &amp; long), 8 (both), 9, 10 long, 11 long, 12, 14 (short &amp; long), 15, 16 (short/long/veteran), 17 (both); confirm lights on Holes 1 &amp; 2.</p></li>
+    <li class="bp-card bp-mt-real" data-course="Indian Park"><div class="bp-li-top"><span class="bp-mt-tags"><span class="pill">Indian Park</span><span class="bp-prio pr-high">High</span></span><span class="bp-date">Nov 29, 2026</span></div><b>Stone needed around tee pads (10 tees)</b><p class="bp-muted">Holes 1, 4 short, 5, 7, 8, 10 (end drop-off), 13 short, 15 short, 17 (large end drop-off; clear/level front; mulch berm idea for kicked rocks), 18 short. Also stone around Hole 2 basket &amp; check Hole 3 basket.</p></li>
+    <li class="bp-card bp-mt-real" data-course="Indian Park"><div class="bp-li-top"><span class="bp-mt-tags"><span class="pill">Indian Park</span><span class="bp-prio pr-high">High</span></span><span class="bp-date">Nov 29, 2026</span></div><b>Short tee pad turf repair</b><p class="bp-muted">Hole 13 (corner hit by mower, turf top needs repair).</p></li>
+    <li class="bp-card bp-mt-real" data-course="Indian Park"><div class="bp-li-top"><span class="bp-mt-tags"><span class="pill">Indian Park</span><span class="bp-prio pr-normal">Normal</span></span><span class="bp-date">Nov 29, 2026</span></div><b>Long tee markings needed (4 holes)</b><p class="bp-muted">Holes 12 (long alt, no turf, squishy/hard to find), 13 long, 15 long, 18 long.</p></li>
+    <li class="bp-card bp-mt-real" data-course="Indian Park"><div class="bp-li-top"><span class="bp-mt-tags"><span class="pill">Indian Park</span><span class="bp-prio pr-normal">Normal</span></span><span class="bp-date">Nov 29, 2026</span></div><b>Fairway &amp; brush cleanup (4 holes)</b><p class="bp-muted">Hole 9 (toe-breaker stumps &amp; wood pile), Hole 11 (Borough excavated wet trench &amp; fallen logs), Hole 14 (long fairway cleanup), Hole 18 (jagger bushes off side).</p></li>
+    <li class="bp-card bp-mt-real" data-course="Indian Park"><div class="bp-li-top"><span class="bp-mt-tags"><span class="pill">Indian Park</span><span class="bp-prio pr-normal">Normal</span></span><span class="bp-date">Nov 29, 2026</span></div><b>Groundhog holes to fill (2 holes)</b><p class="bp-muted">Hole 9 (at tee pad, partially filled) and Hole 13 (old hole in fairway).</p></li>
+    <li class="bp-card bp-mt-real" data-course="Indian Park"><div class="bp-li-top"><span class="bp-mt-tags"><span class="pill">Indian Park</span><span class="bp-prio pr-idea">Idea</span></span><span class="bp-date">Nov 29, 2026</span></div><b>Drainage &amp; tee pad adjustments (3 holes)</b><p class="bp-muted">Hole 6 (tee flooding/mud), Hole 11 (dirt on back side to remove step-up), Hole 14 (consider expanding tee pad for long angle).</p></li>
+    <li class="bp-card bp-mt-real" data-course="Indian Park"><div class="bp-li-top"><span class="bp-mt-tags"><span class="pill">Indian Park</span><span class="bp-prio pr-idea">Idea</span></span><span class="bp-date">Nov 29, 2026</span></div><b>Course-wide benches</b><p class="bp-muted">Benches needed throughout Indian Park; first spot around Hole 13 or 14.</p></li>
     <li class="bp-card" data-course="Lime Bluff"><div class="bp-li-top"><span class="pill">Lime Bluff · Sample</span><span class="bp-date">Jun 2, 2027</span></div><b>Replaced worn tee pad mat on hole 11</b><p class="bp-muted">Needs follow-up check (sample).</p></li>
     <li class="bp-card" data-course="Willowan"><div class="bp-li-top"><span class="pill">Willowan · Sample</span><span class="bp-date">May 30, 2027</span></div><b>Mowed fairways and cleared brush near hole 9</b><p class="bp-muted">Done (sample).</p></li>
-    <li class="bp-card" data-course="Indian Park"><div class="bp-li-top"><span class="pill">Indian Park · Sample</span><span class="bp-date">May 24, 2027</span></div><b>Checked basket chains on hole 14</b><p class="bp-muted">Chain links to be replaced (sample).</p></li>
     <li class="bp-card" data-course="Lime Bluff"><div class="bp-li-top"><span class="pill">Lime Bluff · Sample</span><span class="bp-date">May 18, 2027</span></div><b>Straightened leaning tee sign on hole 3</b><p class="bp-muted">Done (sample).</p></li>
     <li class="bp-card" data-course="Willowan"><div class="bp-li-top"><span class="pill">Willowan · Sample</span><span class="bp-date">May 12, 2027</span></div><b>Refilled mulch around hole 1 tee box</b><p class="bp-muted">Done (sample).</p></li>
   </ul>
@@ -193,10 +206,11 @@
       <li><a href="https://www.discgolfscene.com/club/10931/lycoming-county-disc-golf-association" target="_blank" rel="noopener">Disc Golf Scene club</a></li>
       <li><a href="mailto:lcdga2022@gmail.com">lcdga2022@gmail.com</a></li></ul></div>
   </div>
-  <div class="footer-bottom"><span><a href="board-portal.html">Board login</a> <small class="bp-demo-note">(portal preview, demo)</small></span><span>© Lycoming County Disc Golf Association</span></div>
+  <div class="footer-bottom"><span><a href="board-portal.html">Board Portal</a> <small class="bp-demo-note">(preview demo)</small></span><span>© Lycoming County Disc Golf Association</span></div>
   <p class="footer-credit">Site created and managed by Nick Hannan.</p>
 </div></footer>
 <script src="site.js"></script>
+<script src="lost-discs.js"></script>
 <script>
 (function(){
   var $=function(s,r){return (r||document).querySelector(s)}, $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
@@ -210,18 +224,99 @@
   });
   // tabs helper
   function tabs(group,cb){var g=$('.bp-tabs[data-group="'+group+'"]'); $$('button',g).forEach(function(b){b.addEventListener('click',function(){$$('button',g).forEach(function(x){x.classList.toggle('on',x===b)});cb(b.getAttribute('data-v'));});});}
-  // lost discs
-  var ldCourse='all';
-  function ldFilter(){
-    var q=$('#bp-ld-q').value.trim().toLowerCase(), st=$('#bp-ld-status').value, n=0;
-    $$('#bp-ld-table tbody tr').forEach(function(r){
-      var ok=(ldCourse==='all'||r.getAttribute('data-course')===ldCourse)&&(st==='all'||r.getAttribute('data-status')===st)&&(!q||r.textContent.toLowerCase().indexOf(q)>-1);
-      r.hidden=!ok; if(ok)n++;
-    });
-    $('#bp-ld-empty').hidden=n>0;
+  // lost discs: synced with lost-discs.js demo (localStorage key lcdga_lost_discs_demo_v1)
+  var DKEY='lcdga_lost_discs_demo_v1';
+  var CN={'indian-park':'Indian Park','willowan':'Willowan','lime-bluff':'Lime Bluff',any:'Any course'};
+  var STL={logged:'Logged',contacted:'Owner contacted',claimed:'Claimed / ready for pickup',returned:'Returned',unclaimed:'Unclaimed',disposed:'Sold / donated'};
+  function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]});}
+  function fmtD(x){if(!x)return '';var p=String(x).slice(0,10).split('-');if(p.length!==3)return esc(x);return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});}
+  function demoState(){
+    var D=window.LCDGALostDiscsDemo; if(D) return D.get();
+    try{var s=JSON.parse(localStorage.getItem(DKEY)||'null'); if(s&&s.discs) return s;}catch(e){}
+    return {discs:[],claims:[],reports:[]};
   }
-  tabs('ld',function(v){ldCourse=v;ldFilter();});
-  $('#bp-ld-q').addEventListener('input',ldFilter); $('#bp-ld-status').addEventListener('change',ldFilter);
+  function saveState(s){try{localStorage.setItem(DKEY,JSON.stringify(s));}catch(e){}}
+  function nowStr(){var d=new Date(), z=function(x){return String(x).padStart(2,'0')}; return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' 12:00:00';}
+  function discById(s,id){for(var i=0;i<s.discs.length;i++) if(s.discs[i].id===id) return s.discs[i]; return null;}
+  function title(d){var t=[d.brand,d.mold].filter(Boolean).join(' ');return t||((d.color||'')+' disc').trim();}
+  var ldCourse='all';
+  function renderLD(){
+    var s=demoState();
+    var discs=s.discs.slice().sort(function(a,b){return a.found_date===b.found_date?b.id-a.id:(a.found_date<b.found_date?1:-1);});
+    var q=$('#bp-ld-q').value.trim().toLowerCase(), st=$('#bp-ld-status').value, n=0;
+    $('#bp-ld-table tbody').innerHTML=discs.map(function(d){
+      var pend=s.claims.filter(function(c){return c.disc_id===d.id&&c.status==='pending';}).length;
+      var contact=(d.name_on_disc||d.phone_on_disc)?'<span class="bp-priv-d">'+esc([d.name_on_disc,d.phone_on_disc].filter(Boolean).join(' · '))+'</span><span class="bp-lock-m" title="'+esc([d.name_on_disc,d.phone_on_disc].filter(Boolean).join(' · '))+'">'+esc(d.name_on_disc||d.phone_on_disc)+'</span>'
+        :'<span class="bp-priv-d bp-muted">None on disc</span><span class="bp-lock-m bp-muted">—</span>';
+      var txt=[title(d),d.color,CN[d.course],d.name_on_disc,d.phone_on_disc,d.markings,STL[d.status]].join(' ').toLowerCase();
+      var ok=(ldCourse==='all'||d.course===ldCourse)&&(st==='all'||d.status===st)&&(!q||txt.indexOf(q)>-1);
+      if(ok)n++;
+      return '<tr data-id="'+d.id+'"'+(ok?'':' hidden')+'><td><b>#'+d.id+' '+esc(title(d))+'</b> '+(d.sample?SAMPLE_TAG:'<span class="bp-sample bp-new-tag">New (demo)</span>')+(pend?' <span class="bp-st st-contacted">'+pend+' pending claim'+(pend>1?'s':'')+'</span>':'')+(d.markings?'<div class="bp-muted bp-ld-marks">'+esc(d.markings)+'</div>':'')+'</td>'+
+        '<td>'+esc(d.color)+'</td><td>'+esc(CN[d.course]||d.course)+'</td><td>'+fmtD(d.found_date)+'</td><td><span class="bp-st st-'+esc(d.status)+'">'+esc(STL[d.status]||d.status)+'</span></td><td class="bp-priv">'+contact+'</td></tr>';
+    }).join('');
+    $('#bp-ld-empty').hidden=n>0;
+    // claims
+    var claims=s.claims.slice().sort(function(a,b){return ((b.status==='pending')-(a.status==='pending'))||b.id-a.id;});
+    $('#bp-ld-claims').innerHTML=claims.length?claims.map(function(c){
+      var d=discById(s,c.disc_id)||{}, p=c.status==='pending';
+      return '<article class="bp-card bp-ld-card" data-claim="'+c.id+'" data-state="'+esc(c.status)+'"><div class="bp-ld-card-main">'+
+        '<div class="bp-ld-badges"><span class="bp-st '+(p?'st-contacted':c.status==='approved'?'st-returned':'st-rejected')+'">'+esc(c.status.charAt(0).toUpperCase()+c.status.slice(1))+'</span>'+(c.sample?SAMPLE_TAG:'<span class="bp-sample bp-new-tag">New (demo)</span>')+'</div>'+
+        '<b>'+esc(c.claimant_name)+'</b> <span class="bp-muted">claims #'+c.disc_id+' '+esc(title(d))+' · '+esc(d.color||'')+' · '+esc(CN[d.course]||'')+'</span>'+
+        '<p class="bp-muted">'+esc(c.contact)+' · sent '+fmtD(c.created_at)+'</p>'+
+        '<div class="bp-ld-compare"><div><small>Claimant says</small>'+esc(c.description)+'</div><div><small>On the disc (private)</small>'+esc([d.name_on_disc,d.phone_on_disc].filter(Boolean).join(' · ')||'No name/phone recorded')+(d.markings?'<br>'+esc(d.markings):'')+'</div></div>'+
+        (c.reviewed_by?'<p class="bp-muted bp-ld-rev">Reviewed by '+esc(c.reviewed_by)+'</p>':'')+'</div>'+
+        '<div class="bp-actions">'+(p?'<button type="button" data-claim-act="approve" data-id="'+c.id+'">Approve</button><button type="button" data-claim-act="reject" data-id="'+c.id+'">Reject</button>':'<button type="button" data-claim-act="reopen" data-id="'+c.id+'">Reopen</button>')+'</div></article>';
+    }).join(''):'<p class="bp-empty">No claims yet. When someone taps “That’s mine” on the Lost Discs page, it shows up here.</p>';
+    // reports
+    var reps=s.reports.slice().sort(function(a,b){return ((b.status==='open')-(a.status==='open'))||b.id-a.id;});
+    $('#bp-ld-reports').innerHTML=reps.length?reps.map(function(r){
+      var md=r.matched_disc_id?discById(s,r.matched_disc_id):null;
+      return '<article class="bp-card bp-ld-card" data-report="'+r.id+'"><div class="bp-ld-card-main">'+
+        '<div class="bp-ld-badges"><span class="bp-st '+(r.status==='open'?'st-logged':r.status==='matched'?'st-returned':'')+'">'+esc(r.status.charAt(0).toUpperCase()+r.status.slice(1))+'</span><span class="pill">'+esc(CN[r.course]||r.course)+'</span>'+(r.sample?SAMPLE_TAG:'<span class="bp-sample bp-new-tag">New (demo)</span>')+'</div>'+
+        '<b>'+esc(r.reporter_name||'Player')+'</b> <span class="bp-muted">lost '+esc([r.color,r.brand,r.mold].filter(Boolean).join(' ')||'a disc')+'</span>'+
+        '<p class="bp-muted">'+esc(r.contact)+(r.lost_date?' · lost '+fmtD(r.lost_date):'')+' · reported '+fmtD(r.created_at)+'</p>'+
+        (r.markings?'<p>'+esc(r.markings)+'</p>':'')+(md?'<p class="bp-muted">Linked to disc #'+md.id+' '+esc(title(md))+'</p>':'')+'</div>'+
+        '<div class="bp-actions">'+(r.status==='open'?'<button type="button" data-report-act="closed" data-id="'+r.id+'">Close</button>':'<button type="button" data-report-act="open" data-id="'+r.id+'">Reopen</button>')+'</div></article>';
+    }).join(''):'<p class="bp-empty">No lost-disc reports yet.</p>';
+    $('#bp-cnt-found').textContent=s.discs.length;
+    $('#bp-cnt-claims').textContent=s.claims.filter(function(c){return c.status==='pending';}).length;
+    $('#bp-cnt-reports').textContent=s.reports.filter(function(r){return r.status==='open';}).length;
+  }
+  var SAMPLE_TAG='<span class="bp-sample">Sample</span>';
+  function ldMsg(t){$('#bp-ld-msg').textContent=t;}
+  $$('.bp-ld-sub button').forEach(function(b){b.addEventListener('click',function(){
+    $$('.bp-ld-sub button').forEach(function(x){x.classList.toggle('on',x===b);x.setAttribute('aria-selected',String(x===b));});
+    $$('.bp-ld-pane').forEach(function(pn){pn.hidden=pn.getAttribute('data-pane')!==b.getAttribute('data-sub');});
+  });});
+  $('#lost-discs').addEventListener('click',function(e){
+    var t=e.target.closest('button'); if(!t) return;
+    if(t.hasAttribute('data-claim-act')){
+      var s=demoState(), id=+t.getAttribute('data-id'), act=t.getAttribute('data-claim-act'), c=null;
+      s.claims.forEach(function(x){if(x.id===id)c=x;}); if(!c) return;
+      var d=discById(s,c.disc_id);
+      if(act==='approve'){c.status='approved';c.reviewed_at=nowStr();c.reviewed_by='Demo board';
+        s.claims.forEach(function(x){if(x.disc_id===c.disc_id&&x.id!==c.id&&x.status==='pending'){x.status='rejected';x.reviewed_at=nowStr();x.reviewed_by='Demo board';}});
+        if(d&&['logged','contacted','unclaimed'].indexOf(d.status)>=0){d.status='claimed';d.status_changed_at=nowStr();}}
+      else if(act==='reject'){c.status='rejected';c.reviewed_at=nowStr();c.reviewed_by='Demo board';}
+      else {c.status='pending';c.reviewed_at=null;c.reviewed_by=null; if(d&&d.status==='claimed'){d.status='logged';d.status_changed_at=nowStr();}}
+      saveState(s); renderLD(); ldMsg('Claim #'+id+' '+c.status+' (demo, saved in this browser).');
+    }
+    if(t.hasAttribute('data-report-act')){
+      var s2=demoState(), rid=+t.getAttribute('data-id');
+      s2.reports.forEach(function(r){if(r.id===rid){r.status=t.getAttribute('data-report-act');r.updated_at=nowStr();}});
+      saveState(s2); renderLD(); ldMsg('Lost report #'+rid+' updated (demo).');
+    }
+  });
+  $('#bp-ld-reset').addEventListener('click',function(){
+    if(!confirm('Reset the demo data back to the sample discs, claim and lost report? Anything added in this browser will be cleared.')) return;
+    if(window.LCDGALostDiscsDemo) window.LCDGALostDiscsDemo.reset(); else {try{localStorage.removeItem(DKEY);}catch(e){}}
+    renderLD(); ldMsg('Demo data reset to the samples.');
+  });
+  tabs('ld',function(v){ldCourse=v;renderLD();});
+  $('#bp-ld-q').addEventListener('input',renderLD); $('#bp-ld-status').addEventListener('change',renderLD);
+  window.addEventListener('storage',function(e){if(e.key===DKEY||e.key===null) renderLD();});
+  window.addEventListener('pageshow',renderLD);
+  renderLD();
   // maintenance
   tabs('mt',function(v){$$('#bp-mt li').forEach(function(li){li.hidden=!(v==='all'||li.getAttribute('data-course')===v);});});
   // club needs

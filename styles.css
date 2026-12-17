@@ -1132,3 +1132,42 @@ a.sp-logo:hover{border-color:var(--sky)}
 @media (max-width:640px){.bp-priv-d{display:none}.bp-lock-m{display:inline-flex}.bp-lock-m .i{width:15px;height:15px}}
 @media (max-width:640px){.bp-tbl th:last-child,.bp-tbl td:last-child{display:none}}
 @media (max-width:640px){.bp-tbl th,.bp-tbl td{padding:9px 5px}.bp-tbl td .bp-sample{font-size:9.5px;padding:3px 4px}.bp-tbl .bp-st{padding:3px 6px}}
+
+/* ===== Batch 9: Board Portal lost-disc demo sync ===== */
+.bp-ld-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px;padding:10px 14px;border:1.5px dashed #d9a400;border-radius:12px;background:#fff8e1}
+.bp-ld-demo{display:inline-flex;align-items:center;gap:7px;color:#6b4e00;font-size:14px}
+.bp-ld-demo .i{width:17px;height:17px;color:#b8860b}
+.bp-ld-demo small{font-weight:600}
+.bp-ld-links{display:inline-flex;gap:8px;flex-wrap:wrap}
+.bp-ld-sub{margin-bottom:16px}
+.bp-cnt{display:inline-block;min-width:20px;margin-left:4px;padding:1px 7px;border-radius:999px;background:var(--sky-50);color:var(--sky-dk);font-size:11.5px;font-weight:800}
+.bp-ld-sub button.on .bp-cnt{background:rgba(255,255,255,.2);color:#fff}
+.bp-ld-cards{display:grid;gap:12px}
+.bp-ld-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start}
+.bp-ld-card-main{min-width:0}
+.bp-ld-badges{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.bp-ld-compare{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px;font-size:13.5px}
+.bp-ld-compare>div{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:8px 10px;overflow-wrap:anywhere}
+.bp-ld-compare small{display:block;font-weight:700;color:var(--muted);font-size:11.5px;margin-bottom:2px}
+.bp-ld-marks{font-size:12.5px;margin-top:3px}
+.bp-ld-rev{font-size:12.5px;margin-top:6px}
+.bp-new-tag{background:#e6f6ec;color:#1d7a3f}
+.bp-ld-msg{min-height:1.2em;margin-top:10px;font-size:13px;color:var(--muted)}
+.st-claimed{background:#efe6fb;color:#5b2d91}
+.st-unclaimed{background:#fde8e8;color:#a11b2b}
+.st-disposed,.st-rejected{background:#eceff3;color:#4b5563}
+#bp-ld-table .bp-priv .bp-priv-d{white-space:normal}
+@media (max-width:640px){
+  .bp-ld-card{grid-template-columns:minmax(0,1fr)}
+  .bp-ld-compare{grid-template-columns:1fr}
+  .bp-ld-links{width:100%}
+  #lost-discs .bp-tbl th:last-child,#lost-discs .bp-tbl td:last-child{display:table-cell}
+  #lost-discs .bp-tbl .bp-lock-m{font-size:11.5px}
+}
+.bp-mt-tags{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
+.bp-prio{font:800 11.5px var(--body);padding:3px 9px;border-radius:999px;letter-spacing:.02em;text-transform:uppercase}
+.pr-urgent{background:#c82333;color:#fff}
+.pr-high{background:#fde8d6;color:#9a3f00}
+.pr-normal{background:var(--sky-50);color:var(--sky-dk)}
+.pr-idea{background:#efe6fb;color:#5b2d91}
+.bp-mt-real{border-left:4px solid var(--navy)}

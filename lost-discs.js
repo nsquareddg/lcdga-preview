@@ -1,5 +1,6 @@
 /* LCDGA Lost Discs — public found list, claims, lost reports, volunteer intake & log.
    Vanilla JS, no build step. Mounts into <div id="lost-discs-app" data-api="https://..."></div>.
+   data-api="demo" runs an in-browser demo (sample data in localStorage key lcdga_lost_discs_demo_v1, shared with board-portal.html).
    If data-api is empty/missing or the API can't be reached, shows a friendly fallback
    pointing to the course Facebook groups and drop-box locations. */
 (function () {
@@ -92,9 +93,408 @@
   };
   var params = new URLSearchParams(location.search);
 
+  // ---------- demo mode (data-api="demo") ----------
+  // In-browser stand-in for the Cloudflare Worker API. Everything is stored in this browser's
+  // localStorage under DEMO_KEY, which board-portal.html also reads. The real API path is untouched.
+  var DEMO_KEY = "lcdga_lost_discs_demo_v1";
+  var DEMO = false; // set in init() once data-api has been read
+  var demoMem = null; // used only if localStorage is unavailable
+  function demoDay(off) {
+    var d = new Date(); d.setDate(d.getDate() + off);
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  // Stored as "YYYY-MM-DD HH:MM:SS" in UTC, like the Worker's datetime('now').
+  function demoNow(off) { var d = new Date(); d.setDate(d.getDate() + (off || 0)); return d.toISOString().replace("T", " ").slice(0, 19); }
+  // The lists show only the date part, so stamp entries at 12:00 UTC: the UTC date then matches the local (ET) date.
+  function demoStamp() { return demoDay(0) + " 12:00:00"; }
+  function demoSeed() {
+    function D(id, course, off, color, brand, mold, plastic, name, phone, markings, status, notes) {
+      return { id: id, course: course, found_date: demoDay(off), color: color, brand: brand, mold: mold, plastic: plastic,
+        name_on_disc: name, phone_on_disc: phone, markings: markings, notes: notes || "Sample data", photo_key: null, photo_data: null,
+        status: status, status_changed_at: demoNow(off), returned_to: "", return_method: "", created_at: demoNow(off),
+        created_by: "Sample volunteer", updated_at: demoNow(off), updated_by: "Sample volunteer", sample: true };
+    }
+    return {
+      v: 1, next: { disc: 107, claim: 2, report: 2 },
+      discs: [
+        D(101, "indian-park", -3, "Blue", "Innova", "Destroyer", "Premium", "Sample Player A", "555-0101", "Silver star stamp", "logged"),
+        D(102, "indian-park", -6, "Pink", "Discraft", "Buzzz", "Premium", "", "", "Black initials on the bottom", "logged"),
+        D(103, "willowan", -4, "Yellow", "MVP", "Trail", "Premium", "Sample Player B", "555-0102", "", "contacted"),
+        D(104, "willowan", -9, "Green", "Innova", "Leopard", "Pro / Mid-grade", "", "", "White dye swirl", "logged"),
+        D(105, "lime-bluff", -2, "Orange", "Dynamic Discs", "Judge", "DX / Base", "Sample Player C", "555-0103", "", "logged"),
+        D(106, "lime-bluff", -12, "Red", "Latitude 64", "River", "Premium", "", "", "Tour stamp", "claimed")
+      ],
+      claims: [
+        { id: 1, disc_id: 102, claimant_name: "Sample Player D", contact: "555-0104", description: "Sample claim: black initials on the bottom, lost near hole 9.",
+          status: "pending", created_at: demoNow(-1), reviewed_at: null, reviewed_by: null, sample: true }
+      ],
+      reports: [
+        { id: 1, course: "willowan", lost_date: demoDay(-5), color: "Yellow", brand: "MVP", mold: "Trail", markings: "Sample report: name and number on the back.",
+          reporter_name: "Sample Player B", contact: "555-0102", status: "open", matched_disc_id: null, created_at: demoNow(-4), updated_at: demoNow(-4), updated_by: null, sample: true }
+      ]
+    };
+  }
+  function demoValid(s) { return s && Array.isArray(s.discs) && Array.isArray(s.claims) && Array.isArray(s.reports) && s.next; }
+  function demoLoad() {
+    var raw = null;
+    try { raw = localStorage.getItem(DEMO_KEY); } catch (e) {}
+    var s = null;
+    if (raw) { try { s = JSON.parse(raw); } catch (e) { s = null; } }
+    if (!demoValid(s)) s = demoMem && demoValid(demoMem) ? demoMem : null;
+    if (!s) { s = demoSeed(); demoSave(s); }
+    return s;
+  }
+  function demoSave(s) {
+    demoMem = s;
+    try { localStorage.setItem(DEMO_KEY, JSON.stringify(s)); return true; }
+    catch (e) { return false; } // e.g. quota: keep it in memory for this page
+  }
+  function demoReset() { try { localStorage.removeItem(DEMO_KEY); } catch (e) {} demoMem = null; return demoLoad(); }
+
+  // Colored disc placeholder (SVG data URL) for discs without a photo.
+  function demoDiscSvg(color) {
+    var hex = colorHex(color), multi = /^conic/.test(hex);
+    var fill = multi ? "url(#m)" : hex;
+    var light = /^(White|Yellow)$/i.test(color || "");
+    var ring = light ? "rgba(11,26,46,.22)" : "rgba(255,255,255,.38)";
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">' +
+      '<defs>' + (multi ? '<linearGradient id="m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d62828"/><stop offset=".25" stop-color="#f2d21b"/><stop offset=".5" stop-color="#2e9d4f"/><stop offset=".75" stop-color="#1f6fd1"/><stop offset="1" stop-color="#7b3fb5"/></linearGradient>' : "") +
+      '<radialGradient id="bg" cx=".5" cy=".42" r=".75"><stop offset="0" stop-color="#f4f8fc"/><stop offset="1" stop-color="#dbe5ef"/></radialGradient></defs>' +
+      '<rect width="400" height="300" fill="url(#bg)"/>' +
+      '<ellipse cx="200" cy="236" rx="112" ry="16" fill="rgba(11,26,46,.13)"/>' +
+      '<circle cx="200" cy="142" r="96" fill="' + fill + '" stroke="rgba(11,26,46,.28)" stroke-width="3"/>' +
+      '<circle cx="200" cy="142" r="70" fill="none" stroke="' + ring + '" stroke-width="3"/>' +
+      '<circle cx="200" cy="142" r="40" fill="none" stroke="' + ring + '" stroke-width="2"/>' +
+      '<ellipse cx="168" cy="104" rx="26" ry="12" transform="rotate(-35 168 104)" fill="#fff" fill-opacity="' + (light ? ".55" : ".28") + '"/>' +
+      '<text x="200" y="282" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="#5b6b7d">Sample photo placeholder</text>' +
+      "</svg>";
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  }
+  function demoPhoto(d) { return d.photo_data || demoDiscSvg(d.color); }
+
+  function demoErr(message, status) { var e = new Error(message); e.status = status || 400; return e; }
+  function demoStr(v, max) { return (v == null ? "" : String(v)).replace(/\s+/g, " ").trim().slice(0, max || 200); }
+  function demoIsDate(s) { return /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(Date.parse(s + "T00:00:00Z")); }
+  function demoDays(a, b) { return Math.round((Date.parse(b + "T00:00:00Z") - Date.parse(a + "T00:00:00Z")) / 86400000); }
+  function demoNormColor(c) {
+    c = demoStr(c, 40); if (!c) return "";
+    for (var i = 0; i < COLORS.length; i++) if (COLORS[i][0].toLowerCase() === c.toLowerCase()) return COLORS[i][0];
+    if (/multi|dye|swirl|tie/i.test(c)) return "Multi/Dye";
+    return c.charAt(0).toUpperCase() + c.slice(1).toLowerCase();
+  }
+  function demoMask(name) {
+    var s = demoStr(name, 80).replace(/[\d()\-+.]{7,}/g, "").trim();
+    if (!s) return "";
+    var parts = s.split(/\s+/);
+    if (parts.length === 1) return parts[0];
+    var last = parts[parts.length - 1].replace(/[^A-Za-z]/g, "");
+    return parts[0] + (last ? " " + last[0].toUpperCase() + "." : "");
+  }
+  function demoInitials(name) { return demoStr(name, 80).split(/\s+/).map(function (p) { return p.replace(/[^A-Za-z]/g, "")[0] || ""; }).join("").toLowerCase(); }
+  function demoAge(d) {
+    var age = Math.max(0, demoDays(d.found_date, todayLocal()));
+    return { age_days: age, overdue: ["logged", "contacted", "claimed"].indexOf(d.status) >= 0 && age >= 60 };
+  }
+  function demoClone(o) { return JSON.parse(JSON.stringify(o)); }
+  function demoPublic(d) {
+    var o = { id: d.id, course: d.course, course_name: courseName(d.course), found_date: d.found_date, color: d.color, brand: d.brand, mold: d.mold,
+      plastic: d.plastic, markings: d.markings, name_masked: demoMask(d.name_on_disc), has_name: !!demoStr(d.name_on_disc),
+      photo_url: demoPhoto(d), status: d.status, age_days: demoAge(d).age_days };
+    return o;
+  }
+  function demoBoard(d) { var o = demoClone(d); o.course_name = courseName(d.course); o.photo_url = demoPhoto(d); var a = demoAge(d); o.age_days = a.age_days; o.overdue = a.overdue; return o; }
+  function demoWords(s) { return demoStr(s, 400).toLowerCase().split(/[^a-z0-9]+/).filter(function (w) { return w.length >= 2; }); }
+  function demoHas(a, b) { return a.some(function (w) { return b.indexOf(w) >= 0; }); }
+  function demoScore(q, d) {
+    var score = 0, why = [];
+    if (q.course && q.course !== "any") { if (q.course === d.course) { score += 2; why.push("same course"); } else score -= 2; }
+    if (q.color && d.color) {
+      if (q.color.toLowerCase() === d.color.toLowerCase()) { score += 3; why.push("same color"); }
+      else if (d.color === "Multi/Dye" || q.color === "Multi/Dye") score += 1;
+      else score -= 1;
+    }
+    var qm = demoWords(q.mold), dm = demoWords(d.mold);
+    if (qm.length && dm.length) { if (demoHas(qm, dm)) { score += 4; why.push("same mold"); } else score -= 1; }
+    var qb = demoWords(q.brand), db = demoWords(d.brand);
+    if (qb.length && db.length && demoHas(qb, db)) { score += 1; why.push("same brand"); }
+    var qt = demoWords(q.markings).concat(demoWords(q.name));
+    var dt = demoWords(d.markings).concat(demoWords(d.name_on_disc), demoWords(d.notes));
+    var seen = {}, overlap = 0;
+    qt.forEach(function (w) { if (!seen[w] && dt.indexOf(w) >= 0) overlap++; seen[w] = 1; });
+    if (overlap) { score += Math.min(overlap, 3) * 2; why.push("markings/name match"); }
+    if (q.name && d.name_on_disc && demoStr(q.name).toLowerCase() === demoStr(d.name_on_disc).toLowerCase()) score += 3;
+    return { score: score, why: why };
+  }
+  function demoByDateDesc(a, b) { return a.found_date === b.found_date ? b.id - a.id : (a.found_date < b.found_date ? 1 : -1); }
+  function demoSuggest(s, q, limit) {
+    return s.discs.filter(function (d) { return ["logged", "contacted", "claimed", "unclaimed"].indexOf(d.status) >= 0; })
+      .sort(demoByDateDesc).slice(0, 500)
+      .map(function (d) { var m = demoScore(q, d); return { d: d, score: m.score, why: m.why }; })
+      .filter(function (x) { return x.score >= 4; })
+      .sort(function (a, b) { return b.score - a.score; }).slice(0, limit || 5);
+  }
+  function demoReportMatches(s, d) {
+    return s.reports.filter(function (r) { return r.status === "open"; }).sort(function (a, b) { return b.id - a.id; }).slice(0, 300)
+      .map(function (rp) { var m = demoScore(Object.assign({}, rp, { name: rp.reporter_name }), d); return { rp: rp, score: m.score, why: m.why }; })
+      .filter(function (x) { return x.score >= 4; }).sort(function (a, b) { return b.score - a.score; }).slice(0, 5);
+  }
+  function demoRead(opts) {
+    opts = opts || {};
+    if (opts.json) return Promise.resolve({ fields: opts.json, file: null });
+    if (opts.body && typeof FormData !== "undefined" && opts.body instanceof FormData) {
+      var f = {}, file = null;
+      opts.body.forEach(function (v, k) {
+        if (typeof v === "object" && v && typeof v.arrayBuffer === "function") { if (v.size > 0) file = v; } else f[k] = v;
+      });
+      if (!file) return Promise.resolve({ fields: f, file: null });
+      return new Promise(function (res) {
+        var r = new FileReader();
+        r.onload = function () { res({ fields: f, file: String(r.result) }); };
+        r.onerror = function () { res({ fields: f, file: null }); };
+        r.readAsDataURL(file);
+      });
+    }
+    return Promise.resolve({ fields: {}, file: null });
+  }
+  function demoFind(s, id) { for (var i = 0; i < s.discs.length; i++) if (s.discs[i].id === id) return s.discs[i]; return null; }
+  var DEMO_STATUSES = ["logged", "contacted", "claimed", "returned", "unclaimed", "disposed"];
+
+  function demoApi(path, opts) {
+    opts = opts || {};
+    var method = (opts.method || "GET").toUpperCase();
+    var qi = path.indexOf("?"), qs = new URLSearchParams(qi >= 0 ? path.slice(qi + 1) : ""), p = (qi >= 0 ? path.slice(0, qi) : path).replace(/\/+$/, "") || "/";
+    return demoRead(opts).then(function (body) {
+      var s = demoLoad(), F = body.fields || {}, m, out, d, save = false;
+      try {
+        if (p === "/" || p === "/api" || p === "/api/health") out = { ok: true, service: "lcdga-lost-discs-demo", auth_mode: "demo" };
+        else if (method === "GET" && p === "/api/discs") {
+          var rows = s.discs.filter(function (x) { return ["logged", "contacted", "claimed", "unclaimed"].indexOf(x.status) >= 0; });
+          var course = qs.get("course") || "", color = qs.get("color") || "", q = demoStr(qs.get("q"), 60).toLowerCase();
+          if (COURSES[course]) rows = rows.filter(function (x) { return x.course === course; });
+          if (color) rows = rows.filter(function (x) { return x.color.toLowerCase() === color.toLowerCase(); });
+          rows.sort(demoByDateDesc);
+          var colors = rows.map(function (x) { return x.color; }).filter(Boolean).filter(function (c, i, a) { return a.indexOf(c) === i; }).sort();
+          if (q) {
+            var qi2 = q.replace(/[^a-z]/g, "");
+            rows = rows.filter(function (x) {
+              var hay = [x.brand, x.mold, x.plastic, x.color, x.markings, demoMask(x.name_on_disc)].join(" ").toLowerCase();
+              if (hay.indexOf(q) >= 0) return true;
+              var ini = demoInitials(x.name_on_disc);
+              return qi2.length >= 2 && qi2.length <= 4 && ini.indexOf(qi2) === 0;
+            });
+          }
+          out = { ok: true, discs: rows.map(demoPublic), colors: colors, unclaimed_days: 60 };
+        }
+        else if (method === "POST" && p === "/api/claims") {
+          if (demoStr(F.website, 10)) out = { ok: true, id: 0 };
+          else {
+            var did = parseInt(F.disc_id, 10), cn = demoStr(F.claimant_name, 80), cc = demoStr(F.contact, 120), cd = demoStr(F.description, 600);
+            if (!did) throw demoErr("Missing disc");
+            if (!cn) throw demoErr("Please enter your name");
+            if (!cc) throw demoErr("Please enter a phone number or email");
+            if (cd.length < 3) throw demoErr("Please describe the disc (markings, ink, dye) so we can verify it's yours");
+            d = demoFind(s, did);
+            if (!d) throw demoErr("Disc not found", 404);
+            if (["returned", "disposed"].indexOf(d.status) >= 0) throw demoErr("This disc is no longer available", 409);
+            var cid = s.next.claim++;
+            s.claims.push({ id: cid, disc_id: did, claimant_name: cn, contact: cc, description: cd, status: "pending", created_at: demoStamp(), reviewed_at: null, reviewed_by: null });
+            save = true;
+            out = { ok: true, id: cid, message: "Thanks! A board volunteer will check your claim and contact you. (Demo: saved in this browser.)" };
+          }
+        }
+        else if (method === "POST" && p === "/api/lost-reports") {
+          if (demoStr(F.website, 10)) out = { ok: true, id: 0, matches: [] };
+          else {
+            var rc = demoStr(F.course, 20) || "any";
+            if (!(COURSES[rc] || rc === "any")) throw demoErr("Please choose a course");
+            var ld = demoStr(F.lost_date, 10);
+            if (ld && !demoIsDate(ld)) throw demoErr("Invalid date");
+            var rcon = demoStr(F.contact, 120);
+            if (!rcon) throw demoErr("Please enter a phone number or email");
+            var rep = { course: rc, lost_date: ld || null, color: demoNormColor(F.color), brand: demoStr(F.brand, 60), mold: demoStr(F.mold, 60),
+              markings: demoStr(F.markings, 600), reporter_name: demoStr(F.reporter_name, 80), contact: rcon };
+            if (!rep.color && !rep.mold && !rep.markings) throw demoErr("Please describe the disc (color, mold or markings)");
+            var rid = s.next.report++;
+            s.reports.push(Object.assign({ id: rid }, rep, { status: "open", matched_disc_id: null, created_at: demoStamp(), updated_at: demoNow(), updated_by: null }));
+            save = true;
+            out = { ok: true, id: rid, message: "Thanks! Your lost disc report was saved. If it turns up, a volunteer can match it to you. (Demo: saved in this browser.)",
+              matches: demoSuggest(s, Object.assign({}, rep, { name: rep.reporter_name })).map(function (x) { return Object.assign(demoPublic(x.d), { match_reasons: x.why }); }) };
+          }
+        }
+        else if (p === "/api/board" || p.indexOf("/api/board/") === 0) {
+          // Demo: volunteers are always signed in, so there is never a passcode wall.
+          var sub = p.slice("/api/board".length) || "/", actor = "Demo volunteer";
+          if (method === "GET" && (sub === "/me" || sub === "/")) out = { ok: true, actor: actor, mode: "demo" };
+          else if (sub === "/discs" && method === "GET") {
+            var st = qs.get("status") || "", bc = qs.get("course") || "";
+            var list = s.discs.slice();
+            if (DEMO_STATUSES.indexOf(st) >= 0) list = list.filter(function (x) { return x.status === st; });
+            if (COURSES[bc]) list = list.filter(function (x) { return x.course === bc; });
+            list.sort(demoByDateDesc);
+            var inCourse = s.discs.filter(function (x) { return !COURSES[bc] || x.course === bc; });
+            var counts = {}; DEMO_STATUSES.forEach(function (k) { counts[k] = 0; });
+            inCourse.forEach(function (x) { counts[x.status] = (counts[x.status] || 0) + 1; });
+            out = { ok: true, discs: list.map(function (x) {
+                var o = demoBoard(x); o.pending_claims = s.claims.filter(function (c) { return c.disc_id === x.id && c.status === "pending"; }).length; return o; }),
+              counts: counts, overdue_count: inCourse.filter(function (x) { return demoAge(x).overdue; }).length,
+              pending_claims: s.claims.filter(function (c) { return c.status === "pending"; }).length,
+              open_reports: s.reports.filter(function (r) { return r.status === "open"; }).length, unclaimed_days: 60 };
+          }
+          else if (sub === "/discs" && method === "POST") {
+            var nc = demoStr(F.course, 20);
+            if (!COURSES[nc]) throw demoErr("Please choose a course");
+            var fd = demoStr(F.found_date, 10) || todayLocal();
+            if (!demoIsDate(fd)) throw demoErr("Invalid date");
+            var ncol = demoNormColor(F.color);
+            if (!ncol) throw demoErr("Please choose a color");
+            var nid = s.next.disc++;
+            d = { id: nid, course: nc, found_date: fd, color: ncol, brand: demoStr(F.brand, 60), mold: demoStr(F.mold, 60), plastic: demoStr(F.plastic, 60),
+              name_on_disc: demoStr(F.name_on_disc, 80), phone_on_disc: demoStr(F.phone_on_disc, 40), markings: demoStr(F.markings, 600), notes: demoStr(F.notes, 600),
+              photo_key: null, photo_data: body.file || null, status: "logged", status_changed_at: demoNow(), returned_to: "", return_method: "",
+              created_at: demoStamp(), created_by: actor, updated_at: demoNow(), updated_by: actor };
+            s.discs.push(d); save = true;
+            if (!demoSave(s) && d.photo_data) { d.photo_data = null; demoSave(s); } // photo too big for storage: keep the disc
+            save = false;
+            out = { ok: true, disc: demoBoard(d), report_matches: demoReportMatches(s, d).map(function (x) {
+              var rp = x.rp; return { id: rp.id, reporter_name: rp.reporter_name, contact: rp.contact, course: rp.course, lost_date: rp.lost_date, color: rp.color, brand: rp.brand, mold: rp.mold, markings: rp.markings, score: x.score, why: x.why }; }) };
+          }
+          else if ((m = sub.match(/^\/discs\/(\d+)$/))) {
+            var gid = parseInt(m[1], 10);
+            d = demoFind(s, gid);
+            if (!d) throw demoErr("Disc not found", 404);
+            if (method === "GET") {
+              out = { ok: true, disc: demoBoard(d), claims: s.claims.filter(function (c) { return c.disc_id === gid; }).sort(function (a, b) { return b.id - a.id; }),
+                report_matches: demoReportMatches(s, d).map(function (x) { return Object.assign(demoClone(x.rp), { score: x.score, why: x.why }); }), audit: [] };
+            } else {
+              var tf = { brand: 60, mold: 60, plastic: 60, name_on_disc: 80, phone_on_disc: 40, markings: 600, notes: 600, returned_to: 80, return_method: 60 };
+              Object.keys(tf).forEach(function (k) { if (k in F) d[k] = demoStr(F[k], tf[k]); });
+              if ("color" in F) { var pc = demoNormColor(F.color); if (pc) d.color = pc; }
+              if ("course" in F) { var pco = demoStr(F.course, 20); if (!COURSES[pco]) throw demoErr("Invalid course"); d.course = pco; }
+              if ("found_date" in F) { var pfd = demoStr(F.found_date, 10); if (!demoIsDate(pfd)) throw demoErr("Invalid date"); d.found_date = pfd; }
+              if (body.file) d.photo_data = body.file;
+              if ("status" in F) { var ns = demoStr(F.status, 20); if (DEMO_STATUSES.indexOf(ns) < 0) throw demoErr("Invalid status"); if (ns !== d.status) { d.status = ns; d.status_changed_at = demoNow(); } }
+              d.updated_at = demoNow(); d.updated_by = actor;
+              demoSave(s);
+              if (!demoSave(s) && body.file) { d.photo_data = null; }
+              out = { ok: true, disc: demoBoard(d) };
+            }
+          }
+          else if (sub === "/claims" && method === "GET") {
+            var cs = qs.get("status") || "";
+            var cl = s.claims.filter(function (c) { return ["pending", "approved", "rejected"].indexOf(cs) < 0 || c.status === cs; });
+            cl.sort(function (a, b) { return ((b.status === "pending") - (a.status === "pending")) || b.id - a.id; });
+            out = { ok: true, claims: cl.map(function (c) {
+              var dd = demoFind(s, c.disc_id) || {};
+              return Object.assign(demoClone(c), { course: dd.course, color: dd.color, brand: dd.brand, mold: dd.mold, markings: dd.markings, name_on_disc: dd.name_on_disc,
+                phone_on_disc: dd.phone_on_disc, disc_status: dd.status, found_date: dd.found_date, course_name: courseName(dd.course), photo_url: dd.id ? demoPhoto(dd) : null }); }) };
+          }
+          else if ((m = sub.match(/^\/claims\/(\d+)$/)) && (method === "PATCH" || method === "POST")) {
+            var clid = parseInt(m[1], 10), c = null;
+            s.claims.forEach(function (x) { if (x.id === clid) c = x; });
+            if (!c) throw demoErr("Claim not found", 404);
+            var act = demoStr(F.action, 20);
+            if (act === "approve") {
+              c.status = "approved"; c.reviewed_at = demoNow(); c.reviewed_by = actor;
+              s.claims.forEach(function (x) { if (x.disc_id === c.disc_id && x.id !== c.id && x.status === "pending") { x.status = "rejected"; x.reviewed_at = demoNow(); x.reviewed_by = actor; } });
+              d = demoFind(s, c.disc_id);
+              if (d && ["logged", "contacted", "unclaimed"].indexOf(d.status) >= 0) { d.status = "claimed"; d.status_changed_at = demoNow(); d.updated_at = demoNow(); d.updated_by = actor; }
+            } else if (act === "reject") { c.status = "rejected"; c.reviewed_at = demoNow(); c.reviewed_by = actor; }
+            else if (act === "reopen") {
+              c.status = "pending"; c.reviewed_at = null; c.reviewed_by = null;
+              d = demoFind(s, c.disc_id);
+              if (d && d.status === "claimed") { d.status = "logged"; d.status_changed_at = demoNow(); }
+            } else throw demoErr("action must be approve, reject or reopen");
+            save = true;
+            d = demoFind(s, c.disc_id);
+            out = { ok: true, claim: demoClone(c), disc: d ? demoBoard(d) : null };
+          }
+          else if (sub === "/reports" && method === "GET") {
+            var rs = qs.get("status") || "";
+            var rl = s.reports.filter(function (r) { return ["open", "matched", "closed"].indexOf(rs) < 0 || r.status === rs; });
+            rl.sort(function (a, b) { return ((b.status === "open") - (a.status === "open")) || b.id - a.id; });
+            out = { ok: true, reports: rl.map(function (rp) {
+              var o = demoClone(rp); o.course_name = COURSES[rp.course] ? COURSES[rp.course].name : "Any course";
+              o.matches = rp.status === "open" ? demoSuggest(s, Object.assign({}, rp, { name: rp.reporter_name }), 3).map(function (x) { return Object.assign(demoBoard(x.d), { score: x.score, why: x.why }); }) : [];
+              return o; }) };
+          }
+          else if ((m = sub.match(/^\/reports\/(\d+)$/)) && (method === "PATCH" || method === "POST")) {
+            var rpid = parseInt(m[1], 10), rp0 = null;
+            s.reports.forEach(function (x) { if (x.id === rpid) rp0 = x; });
+            if (!rp0) throw demoErr("Report not found", 404);
+            var rst = demoStr(F.status, 20);
+            if (["open", "matched", "closed"].indexOf(rst) < 0) throw demoErr("Invalid status");
+            rp0.status = rst; rp0.matched_disc_id = F.matched_disc_id ? parseInt(F.matched_disc_id, 10) : null; rp0.updated_at = demoNow(); rp0.updated_by = actor;
+            save = true;
+            out = { ok: true, report: demoClone(rp0) };
+          }
+          else if (sub === "/audit" && method === "GET") out = { ok: true, audit: [] };
+          else throw demoErr("Not found", 404);
+        }
+        else throw demoErr("Not found", 404);
+      } catch (e) { return Promise.reject(e); }
+      if (save) demoSave(s);
+      return JSON.parse(JSON.stringify(out));
+    });
+  }
+
+  function demoBar() {
+    var c = state.course, v = state.view;
+    function b(href, label, on, extra) { return '<a class="ld-demo-btn' + (on ? " on" : "") + (extra || "") + '" href="' + href + '">' + label + "</a>"; }
+    return '<div class="ld-demo-bar" role="region" aria-label="Demo mode controls">' +
+      '<div class="ld-demo-label">' + ic("info") + '<span><b>Demo Mode · Sample Data</b> <small>(saved in this browser)</small></span></div>' +
+      '<div class="ld-demo-btns">' +
+      b("lost-discs.html", "Public Lookup", v === "found" && !c) +
+      COURSE_KEYS.map(function (k) { return b("lost-discs.html?course=" + k, "QR Scan: " + esc(COURSES[k].name), v === "found" && c === k); }).join("") +
+      b("lost-discs.html#report", "Report Lost Disc", v === "report") +
+      b("lost-discs.html?volunteer", "Volunteer Intake", v === "vol") +
+      b("board-portal.html#lost-discs", "View in Board Portal →", false, ' ld-demo-portal') +
+      '<button type="button" class="ld-demo-btn ld-demo-reset" data-demo-reset>Reset Demo Data</button>' +
+      "</div></div>";
+  }
+  function demoGo(view, course) {
+    state.view = view; state.course = course || "";
+    if (view === "vol") state.vol.tab = "intake";
+    try {
+      var u = new URL(location.href);
+      u.searchParams.delete("volunteer"); u.searchParams.delete("course");
+      if (view === "vol") u.searchParams.set("volunteer", "");
+      if (view === "found" && course) u.searchParams.set("course", course);
+      var s = u.searchParams.toString().replace(/volunteer=(?=&|$)/g, "volunteer");
+      history.replaceState(null, "", u.pathname + (s ? "?" + s : "") + (view === "report" ? "#report" : ""));
+    } catch (e) {}
+    render();
+    root.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  function demoFromUrl() {
+    var u = new URL(location.href), c = u.searchParams.get("course") || "";
+    if (u.searchParams.has("volunteer") || location.hash === "#volunteer") return ["vol", ""];
+    if (location.hash === "#report") return ["report", COURSES[c] ? c : ""];
+    return ["found", COURSES[c] ? c : ""];
+  }
+  function bindDemo() {
+    root.addEventListener("click", function (e) {
+      var r = e.target.closest("[data-demo-reset]");
+      if (r) {
+        if (!confirm("Reset the demo data back to the sample discs, claim and lost report? Anything added in this browser will be cleared.")) return;
+        demoReset(); state.vol.session = 0; render(); return;
+      }
+      var a = e.target.closest(".ld-demo-btn[href]");
+      if (!a || a.classList.contains("ld-demo-portal") || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+      e.preventDefault();
+      var href = a.getAttribute("href"), q = new URL(href, location.href);
+      if (q.searchParams.has("volunteer")) demoGo("vol");
+      else if (q.hash === "#report") demoGo("report", state.course);
+      else demoGo("found", q.searchParams.get("course") || "");
+    });
+    window.addEventListener("hashchange", function () { var x = demoFromUrl(); state.view = x[0]; state.course = x[1]; render(); });
+    window.addEventListener("popstate", function () { var x = demoFromUrl(); state.view = x[0]; state.course = x[1]; render(); });
+    window.addEventListener("storage", function (e) { if (e.key === DEMO_KEY) render(); });
+  }
+
   function apiUrl(path) { return API.replace(/\/+$/, "") + path; }
-  function photoUrl(u) { return !u ? "" : (/^https?:/.test(u) ? u : apiUrl(u)); }
+  function photoUrl(u) { return !u ? "" : (/^(https?:|data:|blob:)/.test(u) ? u : apiUrl(u)); }
   function api(path, opts) {
+    if (API === "demo") return demoApi(path, opts || {});
     opts = opts || {};
     var headers = Object.assign({}, opts.headers || {});
     if (opts.auth) {
@@ -237,7 +637,7 @@
       "</div>";
   }
   function render() {
-    root.innerHTML = shell();
+    root.innerHTML = (DEMO ? demoBar() : "") + shell();
     var v = $("#ld-view", root);
     if (state.view === "found") renderFound(v);
     else if (state.view === "report") renderReport(v);
@@ -757,15 +1157,20 @@
     root = document.getElementById("lost-discs-app");
     if (!root) return;
     API = (root.getAttribute("data-api") || API_BASE_DEFAULT || "").trim();
+    DEMO = API.toLowerCase() === "demo";
     var c = params.get("course") || "";
     if (COURSES[c]) state.course = c;
     if (params.has("volunteer") || location.hash === "#volunteer") state.view = "vol";
     else if (location.hash === "#report") state.view = "report";
     bindRoot();
+    if (DEMO) { bindDemo(); return render(); }
     if (!API) return renderFallback();
     root.innerHTML = '<div class="ld-loading">Loading lost &amp; found…</div>';
     api("/api/health", { timeout: 8000 }).then(function () { render(); }).catch(function () { renderFallback(); });
   }
+
+  // Shared with board-portal.html (same localStorage key).
+  window.LCDGALostDiscsDemo = { KEY: DEMO_KEY, get: demoLoad, reset: demoReset, seed: demoSeed };
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();
