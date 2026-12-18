@@ -1171,3 +1171,7 @@ a.sp-logo:hover{border-color:var(--sky)}
 .pr-normal{background:var(--sky-50);color:var(--sky-dk)}
 .pr-idea{background:#efe6fb;color:#5b2d91}
 .bp-mt-real{border-left:4px solid var(--navy)}
+
+/* Batch 10: optional ace note (e.g. layout/basket explanation) */
+.ace-note{display:block;margin-top:3px;font-size:12px;line-height:1.35;color:var(--muted);font-weight:500;max-width:260px;white-space:normal}
+.fl-format{display:inline-block;margin-left:6px;font:700 11px var(--body);letter-spacing:.04em;text-transform:uppercase;color:var(--sky-dk);background:var(--sky-50);border:1px solid #c5e3f3;border-radius:999px;padding:2px 8px;white-space:nowrap}

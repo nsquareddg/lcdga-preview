@@ -239,3 +239,11 @@
   .ld-demo-btn{white-space:normal;text-align:center;padding:6px 8px;font-size:12.5px}
   .ld-demo-btn.ld-demo-portal,.ld-demo-btn.ld-demo-reset{grid-column:auto}
 }
+
+/* Batch 10: red Volunteer Intake button + required markers */
+.ld-demo-btn.ld-demo-vol{background:#c82333;border-color:#b91c1c;color:#fff;font-weight:700}
+.ld-demo-btn.ld-demo-vol:hover,.ld-demo-btn.ld-demo-vol:focus-visible{background:#a71d2a;border-color:#a71d2a;color:#fff}
+.ld-demo-btn.ld-demo-vol.on{background:#c82333;border-color:#b91c1c;color:#fff;box-shadow:0 0 0 3px rgba(200,35,51,.28)}
+.ld-vol-link{background:#c82333;color:#fff;font-weight:700;border-radius:999px;padding:8px 14px}
+.ld-vol-link:hover,.ld-vol-link:focus-visible{background:#a71d2a;color:#fff}
+.ld-req{color:#c82333;font-weight:700}

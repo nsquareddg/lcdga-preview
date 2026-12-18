@@ -130,7 +130,7 @@
       ],
       reports: [
         { id: 1, course: "willowan", lost_date: demoDay(-5), color: "Yellow", brand: "MVP", mold: "Trail", markings: "Sample report: name and number on the back.",
-          reporter_name: "Sample Player B", contact: "555-0102", status: "open", matched_disc_id: null, created_at: demoNow(-4), updated_at: demoNow(-4), updated_by: null, sample: true }
+          reporter_name: "Sample Player B", contact: "555-0102", phone: "555-0102", email: "", plastic: "Neutron", status: "open", matched_disc_id: null, created_at: demoNow(-4), updated_at: demoNow(-4), updated_by: null, sample: true }
       ]
     };
   }
@@ -142,6 +142,16 @@
     if (raw) { try { s = JSON.parse(raw); } catch (e) { s = null; } }
     if (!demoValid(s)) s = demoMem && demoValid(demoMem) ? demoMem : null;
     if (!s) { s = demoSeed(); demoSave(s); }
+    // Older demo data saved before Batch 10 has no phone/email/plastic on reports.
+    var dirty = false;
+    s.reports.forEach(function (r) {
+      if (r.phone == null && r.email == null) {
+        var c = String(r.contact || "");
+        r.phone = c.indexOf("@") >= 0 ? "" : c; r.email = c.indexOf("@") >= 0 ? c : ""; dirty = true;
+      }
+      if (r.plastic == null) { r.plastic = ""; dirty = true; }
+    });
+    if (dirty) demoSave(s);
     return s;
   }
   function demoSave(s) {
@@ -207,6 +217,8 @@
   function demoHas(a, b) { return a.some(function (w) { return b.indexOf(w) >= 0; }); }
   function demoScore(q, d) {
     var score = 0, why = [];
+    var qp = demoWords(q.plastic), dp = demoWords(d.plastic);
+    if (qp.length && dp.length && demoHas(qp, dp)) { score += 1; why.push("same plastic"); }
     if (q.course && q.course !== "any") { if (q.course === d.course) { score += 2; why.push("same course"); } else score -= 2; }
     if (q.color && d.color) {
       if (q.color.toLowerCase() === d.color.toLowerCase()) { score += 3; why.push("same color"); }
@@ -309,15 +321,20 @@
             if (!(COURSES[rc] || rc === "any")) throw demoErr("Please choose a course");
             var ld = demoStr(F.lost_date, 10);
             if (ld && !demoIsDate(ld)) throw demoErr("Invalid date");
-            var rcon = demoStr(F.contact, 120);
-            if (!rcon) throw demoErr("Please enter a phone number or email");
-            var rep = { course: rc, lost_date: ld || null, color: demoNormColor(F.color), brand: demoStr(F.brand, 60), mold: demoStr(F.mold, 60),
-              markings: demoStr(F.markings, 600), reporter_name: demoStr(F.reporter_name, 80), contact: rcon };
+            var rname = demoStr(F.reporter_name, 80);
+            if (!rname) throw demoErr("Please enter your name");
+            var rphone = demoStr(F.phone, 40), remail = demoStr(F.email, 120), legacy = demoStr(F.contact, 120);
+            if (!rphone && legacy) { if (legacy.indexOf("@") >= 0) { if (!remail) remail = legacy; } else rphone = legacy; }
+            if (!rphone) throw demoErr("Please enter your phone number");
+            if (rphone.replace(/\D/g, "").length < 7) throw demoErr("Please enter a valid phone number");
+            if (remail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(remail)) throw demoErr("Please enter a valid email address, or leave it blank");
+            var rep = { course: rc, lost_date: ld || null, color: demoNormColor(F.color), brand: demoStr(F.brand, 60), mold: demoStr(F.mold, 60), plastic: demoStr(F.plastic, 60),
+              markings: demoStr(F.markings, 600), reporter_name: rname, phone: rphone, email: remail, contact: rphone || remail };
             if (!rep.color && !rep.mold && !rep.markings) throw demoErr("Please describe the disc (color, mold or markings)");
             var rid = s.next.report++;
             s.reports.push(Object.assign({ id: rid }, rep, { status: "open", matched_disc_id: null, created_at: demoStamp(), updated_at: demoNow(), updated_by: null }));
             save = true;
-            out = { ok: true, id: rid, message: "Thanks! Your lost disc report was saved. If it turns up, a volunteer can match it to you. (Demo: saved in this browser.)",
+            out = { ok: true, id: rid, message: "Thanks! Your lost disc report was saved. If it turns up, a volunteer can match it to you and will contact you via text message.",
               matches: demoSuggest(s, Object.assign({}, rep, { name: rep.reporter_name })).map(function (x) { return Object.assign(demoPublic(x.d), { match_reasons: x.why }); }) };
           }
         }
@@ -356,7 +373,7 @@
             if (!demoSave(s) && d.photo_data) { d.photo_data = null; demoSave(s); } // photo too big for storage: keep the disc
             save = false;
             out = { ok: true, disc: demoBoard(d), report_matches: demoReportMatches(s, d).map(function (x) {
-              var rp = x.rp; return { id: rp.id, reporter_name: rp.reporter_name, contact: rp.contact, course: rp.course, lost_date: rp.lost_date, color: rp.color, brand: rp.brand, mold: rp.mold, markings: rp.markings, score: x.score, why: x.why }; }) };
+              var rp = x.rp; return { id: rp.id, reporter_name: rp.reporter_name, contact: rp.contact, phone: rp.phone, email: rp.email, course: rp.course, lost_date: rp.lost_date, color: rp.color, brand: rp.brand, mold: rp.mold, plastic: rp.plastic, markings: rp.markings, score: x.score, why: x.why }; }) };
           }
           else if ((m = sub.match(/^\/discs\/(\d+)$/))) {
             var gid = parseInt(m[1], 10);
@@ -446,7 +463,7 @@
       b("lost-discs.html", "Public Lookup", v === "found" && !c) +
       COURSE_KEYS.map(function (k) { return b("lost-discs.html?course=" + k, "QR Scan: " + esc(COURSES[k].name), v === "found" && c === k); }).join("") +
       b("lost-discs.html#report", "Report Lost Disc", v === "report") +
-      b("lost-discs.html?volunteer", "Volunteer Intake", v === "vol") +
+      b("lost-discs.html?volunteer", "Volunteer Intake", v === "vol", " ld-demo-vol") +
       b("board-portal.html#lost-discs", "View in Board Portal →", false, ' ld-demo-portal') +
       '<button type="button" class="ld-demo-btn ld-demo-reset" data-demo-reset>Reset Demo Data</button>' +
       "</div></div>";
@@ -762,11 +779,13 @@
       '<div class="ld-row"><div class="ld-field"><label for="ld-rc">Course where you lost it</label><select id="ld-rc" name="course">' + courseOptions(state.course) + '<option value="any"' + (state.course ? "" : " selected") + ">Not sure / any course</option></select></div>" +
       '<div class="ld-field"><label for="ld-rd">Date lost <span class="ld-opt">(approx. is fine)</span></label><input type="date" id="ld-rd" name="lost_date" max="' + todayLocal() + '"></div></div>' +
       '<div class="ld-field"><span class="ld-label">Color</span>' + colorChips("color", "", true) + "</div>" +
-      '<div class="ld-row"><div class="ld-field"><label for="ld-rb">Brand <span class="ld-opt">(optional)</span></label><input id="ld-rb" name="brand" placeholder="e.g. Innova"></div>' +
-      '<div class="ld-field"><label for="ld-rm">Mold <span class="ld-opt">(optional)</span></label><input id="ld-rm" name="mold" placeholder="e.g. Destroyer"></div></div>' +
-      '<div class="ld-field"><label for="ld-rk">Markings</label><textarea id="ld-rk" name="markings" placeholder="Name, number, initials or anything written on it, dye, stickers, unique marks"></textarea></div>' +
-      '<div class="ld-row"><div class="ld-field"><label for="ld-rn">Your name</label><input id="ld-rn" name="reporter_name" autocomplete="name"></div>' +
-      '<div class="ld-field"><label for="ld-rt">Phone or email</label><input id="ld-rt" name="contact" required></div></div>' +
+      '<div class="ld-row ld-row-3"><div class="ld-field"><label for="ld-rb">Brand <span class="ld-opt">(optional)</span></label><input id="ld-rb" name="brand" placeholder="e.g. Innova"></div>' +
+      '<div class="ld-field"><label for="ld-rm">Mold <span class="ld-opt">(optional)</span></label><input id="ld-rm" name="mold" placeholder="e.g. Destroyer"></div>' +
+      '<div class="ld-field"><label for="ld-rp">Plastic (if known, optional)</label><input type="text" id="ld-rp" name="plastic" autocomplete="off" placeholder="e.g. Star, ESP, Proton"></div></div>' +
+      '<div class="ld-field"><label for="ld-rk">Other Notes</label><textarea id="ld-rk" name="markings" placeholder="Markings besides name/number, where you lost it, unique stamps, etc."></textarea></div>' +
+      '<div class="ld-field"><label for="ld-rn">Your name <span class="ld-req" aria-hidden="true">*</span></label><input id="ld-rn" name="reporter_name" autocomplete="name" required></div>' +
+      '<div class="ld-row"><div class="ld-field"><label for="ld-rt">Phone number <span class="ld-req" aria-hidden="true">*</span></label><input id="ld-rt" name="phone" type="tel" inputmode="tel" autocomplete="tel" required></div>' +
+      '<div class="ld-field"><label for="ld-re">Email address <span class="ld-opt">(optional)</span></label><input id="ld-re" name="email" type="email" autocomplete="email"></div></div>' +
       honeypot() + '<div id="ld-report-msg"></div><div id="ld-report-matches"></div>' +
       '<div class="ld-actions"><button type="submit" class="btn btn-primary">Submit report</button></div>' +
       '<p class="ld-hint">Your contact info is only visible to LCDGA volunteers.</p></form></div>';
@@ -774,6 +793,11 @@
     $("#ld-report-form", v).addEventListener("submit", function (e) {
       e.preventDefault();
       var f = e.target, data = formData(f), out = $("#ld-report-msg", v), btn = $("button[type=submit]", f);
+      var problem = !String(data.reporter_name || "").trim() ? ["Please enter your name", "#ld-rn"]
+        : !String(data.phone || "").trim() ? ["Please enter your phone number", "#ld-rt"]
+        : String(data.phone || "").replace(/\D/g, "").length < 7 ? ["Please enter a valid phone number", "#ld-rt"]
+        : String(data.email || "").trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(data.email).trim()) ? ["Please enter a valid email address, or leave it blank", "#ld-re"] : null;
+      if (problem) { out.innerHTML = msg("err", problem[0]); $(problem[1], f).focus(); return; }
       btn.disabled = true; out.innerHTML = "";
       api("/api/lost-reports", { method: "POST", json: data }).then(function (r) {
         out.innerHTML = msg("ok", esc(r.message));
@@ -862,15 +886,14 @@
       '<label class="btn btn-ghost btn-sm" for="ld-lib">Choose from photos</label><input type="file" id="ld-lib" accept="image/*">' +
       '<span class="ld-hint" id="ld-photo-hint">Photos are shrunk on your phone before upload.</span></div></div>' +
       '<div class="ld-row"><div class="ld-field"><label for="ld-ic">Course</label><select id="ld-ic" name="course">' + courseOptions(lastCourse) + "</select></div>" +
-      '<div class="ld-field"><label for="ld-idt">Date</label><input type="date" id="ld-idt" name="found_date" value="' + esc(lastDate) + '"></div></div>' +
+      '<div class="ld-field"><label for="ld-idt">Date Logged:</label><input type="date" id="ld-idt" name="found_date" value="' + esc(lastDate) + '"></div></div>' +
       '<div class="ld-field"><span class="ld-label">Color</span>' + colorChips("color", "", false) + "</div>" +
       '<div class="ld-row ld-row-3"><div class="ld-field"><label for="ld-ib">Brand</label><input id="ld-ib" name="brand" list="ld-brands" autocomplete="off"><datalist id="ld-brands"><option>Innova</option><option>Discraft</option><option>Dynamic Discs</option><option>Latitude 64</option><option>MVP</option><option>Axiom</option><option>Streamline</option><option>Westside</option><option>Prodigy</option><option>Kastaplast</option><option>Gateway</option><option>Clash</option><option>Thought Space</option></datalist></div>' +
       '<div class="ld-field"><label for="ld-im">Mold</label><input id="ld-im" name="mold" autocomplete="off"></div>' +
-      '<div class="ld-field"><label for="ld-ip">Plastic</label><select id="ld-ip" name="plastic"><option value="">—</option>' + PLASTICS.map(function (p) { return "<option>" + p + "</option>"; }).join("") + "</select></div></div>" +
+      '<div class="ld-field"><label for="ld-ip">Plastic (if known) <span class="ld-opt">(optional)</span></label><input type="text" id="ld-ip" name="plastic" autocomplete="off" placeholder="e.g. Star, ESP, Proton"></div></div>' +
       '<div class="ld-row"><div class="ld-field"><label for="ld-in">Name written on disc <span class="ld-opt">(private)</span></label><input id="ld-in" name="name_on_disc" autocomplete="off"></div>' +
       '<div class="ld-field"><label for="ld-iph">Phone written on disc <span class="ld-opt">(private)</span></label><input id="ld-iph" name="phone_on_disc" type="tel" autocomplete="off" inputmode="tel"></div></div>' +
-      '<div class="ld-row"><div class="ld-field"><label for="ld-ik">Public markings <span class="ld-opt">(no names/phones)</span></label><input id="ld-ik" name="markings" placeholder="e.g. blue dye, tour stamp"></div>' +
-      '<div class="ld-field"><label for="ld-ino">Volunteer notes <span class="ld-opt">(private)</span></label><input id="ld-ino" name="notes"></div></div>' +
+      '<div class="ld-field"><label for="ld-ino">Volunteer notes <span class="ld-opt">(private)</span></label><input id="ld-ino" name="notes"></div>' +
       '<div id="ld-intake-msg"></div><div id="ld-intake-matches"></div>' +
       '<div class="ld-actions"><button type="submit" class="btn btn-primary" id="ld-save">' + ic("check") + ' Save &amp; next disc</button><button type="button" class="btn btn-ghost" id="ld-reset">Clear form</button></div>' +
       "</form></div>";
@@ -909,8 +932,8 @@
         if (mm.length) {
           $("#ld-intake-matches", b).innerHTML = '<div class="ld-match"><h4>Someone reported losing a similar disc</h4>' + mm.map(function (rp) {
             return '<div class="ld-match-row"><div><b>' + esc(rp.reporter_name || "Player") + "</b> · " + esc([rp.color, rp.brand, rp.mold].filter(Boolean).join(" ")) +
-              (rp.markings ? "<br>" + esc(rp.markings) : "") + "<br>" + esc(rp.contact) + (rp.lost_date ? " · lost " + fmtDate(rp.lost_date) : "") + "</div>" +
-              '<div class="ld-item-actions">' + contactButtons({ contact: rp.contact, name: rp.reporter_name, color: d.color, brand: d.brand, mold: d.mold, course: d.course, id: d.id }) + "</div></div>";
+              (rp.plastic ? " · " + esc(rp.plastic) : "") + (rp.markings ? "<br>" + esc(rp.markings) : "") + "<br>" + esc(reportContactText(rp)) + (rp.lost_date ? " · lost " + fmtDate(rp.lost_date) : "") + "</div>" +
+              '<div class="ld-item-actions">' + contactButtons({ contact: rp.contact, phone: rp.phone, email: rp.email, name: rp.reporter_name, color: d.color, brand: d.brand, mold: d.mold, course: d.course, id: d.id }) + "</div></div>";
           }).join("") + "</div>";
         }
       }).catch(function (err) {
@@ -931,9 +954,18 @@
   }
   function contactButtons(d) {
     // d: { contact, name, color, brand, mold, course, id }
+    var body = ownerMessage(d);
+    if (d.phone != null || d.email != null) {
+      var out = "", p2 = String(d.phone || "").trim(), e2 = String(d.email || "").trim();
+      var ph2 = p2.replace(/[^\d+]/g, "");
+      var ios2 = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      if (ph2.replace(/\D/g, "").length >= 7) out += '<a class="btn btn-primary btn-sm" href="sms:' + esc(ph2) + (ios2 ? "&" : "?") + "body=" + encodeURIComponent(body) + '">' + ic("message") + "Text owner</a>" +
+        '<a class="btn btn-ghost btn-sm" href="tel:' + esc(ph2) + '" aria-label="Call owner" title="Call owner">' + ic("phone") + "</a>";
+      if (e2 && isEmail(e2)) out += '<a class="btn ' + (out ? "btn-ghost" : "btn-primary") + ' btn-sm" href="mailto:' + esc(e2) + "?subject=" + encodeURIComponent("Your lost disc at " + courseName(d.course) + " (LCDGA)") + "&body=" + encodeURIComponent(body) + '">' + ic("mail") + "Email owner</a>";
+      if (out) return out;
+    }
     var c = String(d.contact || "").trim();
     if (!c) return "";
-    var body = ownerMessage(d);
     if (isEmail(c)) {
       return '<a class="btn btn-primary btn-sm" href="mailto:' + esc(c) + "?subject=" + encodeURIComponent("Your lost disc at " + courseName(d.course) + " (LCDGA)") + "&body=" + encodeURIComponent(body) + '">' + ic("mail") + "Email owner</a>";
     }
@@ -942,6 +974,12 @@
     var isiOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
     return '<a class="btn btn-primary btn-sm" href="sms:' + esc(ph) + (isiOS ? "&" : "?") + "body=" + encodeURIComponent(body) + '">' + ic("message") + "Text owner</a>" +
       '<a class="btn btn-ghost btn-sm" href="tel:' + esc(ph) + '" aria-label="Call owner" title="Call owner">' + ic("phone") + "</a>";
+  }
+  function reportContactText(rp) {
+    var parts = [];
+    if (rp.phone) parts.push(rp.phone);
+    if (rp.email) parts.push(rp.email);
+    return parts.length ? parts.join(" · ") : (rp.contact || "");
   }
   function discContact(d) { return contactButtons({ contact: d.phone_on_disc, name: d.name_on_disc, color: d.color, brand: d.brand, mold: d.mold, course: d.course, id: d.id }); }
 
@@ -1027,7 +1065,7 @@
         '<div class="ld-field"><label>Replace photo</label><input type="file" name="photo" accept="image/*"></div>' +
         '<div id="ld-edit-msg"></div><div class="ld-actions"><button class="btn btn-primary" type="submit">Save changes</button><button class="btn btn-ghost" type="button" data-close>Close</button></div></form>' +
         ((r.claims || []).length ? "<div><h4 style='font-size:14px;margin-bottom:6px'>Claims</h4>" + r.claims.map(function (c) { return '<div class="ld-hint">' + esc(c.claimant_name) + " · " + esc(c.contact) + " · " + esc(c.status) + " — “" + esc(c.description) + "”</div>"; }).join("") + "</div>" : "") +
-        ((r.report_matches || []).length ? '<div class="ld-match"><h4>Possible lost-disc reports</h4>' + r.report_matches.map(function (rp) { return '<div class="ld-match-row"><div><b>' + esc(rp.reporter_name || "Player") + "</b> · " + esc(rp.contact) + "<br>" + esc([rp.color, rp.brand, rp.mold].filter(Boolean).join(" ")) + (rp.markings ? " · " + esc(rp.markings) : "") + "</div></div>"; }).join("") + "</div>" : "") +
+        ((r.report_matches || []).length ? '<div class="ld-match"><h4>Possible lost-disc reports</h4>' + r.report_matches.map(function (rp) { return '<div class="ld-match-row"><div><b>' + esc(rp.reporter_name || "Player") + "</b> · " + esc(reportContactText(rp)) + "<br>" + esc([rp.color, rp.brand, rp.mold].filter(Boolean).join(" ")) + (rp.markings ? " · " + esc(rp.markings) : "") + "</div></div>"; }).join("") + "</div>" : "") +
         ((r.audit || []).length ? "<div><h4 style='font-size:14px;margin-bottom:6px'>History</h4>" + r.audit.map(function (a) { return '<div class="ld-hint">' + esc(fmtUtc(a.at)) + " · " + esc(a.actor) + " · " + esc(a.action) + " " + esc(a.detail) + "</div>"; }).join("") + "</div>" : "") +
         "</div>";
       var m = openModal(html, { label: "Disc details" });
@@ -1086,8 +1124,8 @@
       if (!list.length) { el.innerHTML = '<div class="card ld-empty">No lost disc reports yet.</div>'; return; }
       el.innerHTML = list.map(function (rp) {
         return '<article class="card ld-claim" style="grid-template-columns:minmax(0,1fr) auto"><div><div class="ld-badges"><span class="pill ' + (rp.status === "open" ? "pill-sky" : rp.status === "matched" ? "pill-green" : "") + '">' + esc(rp.status) + "</span><span class=\"pill\">" + esc(rp.course_name) + "</span></div>" +
-          "<h4 style='margin-top:6px'>" + esc(rp.reporter_name || "Player") + ' <span style="font-weight:500;color:var(--muted)">lost ' + esc([rp.color, rp.brand, rp.mold].filter(Boolean).join(" ") || "a disc") + "</span></h4>" +
-          "<p>" + esc(rp.contact) + (rp.lost_date ? " · lost " + fmtDate(rp.lost_date) : "") + " · reported " + fmtDate(rp.created_at) + "</p>" +
+          "<h4 style='margin-top:6px'>" + esc(rp.reporter_name || "Player") + ' <span style="font-weight:500;color:var(--muted)">lost ' + esc([rp.color, rp.brand, rp.mold, rp.plastic].filter(Boolean).join(" ") || "a disc") + "</span></h4>" +
+          "<p>" + esc(reportContactText(rp)) + (rp.lost_date ? " · lost " + fmtDate(rp.lost_date) : "") + " · reported " + fmtDate(rp.created_at) + "</p>" +
           (rp.markings ? '<div class="ld-desc">' + esc(rp.markings) + "</div>" : "") +
           ((rp.matches || []).length ? '<div class="ld-match" style="margin-top:8px"><h4>Possible matches in the found log</h4>' + rp.matches.map(function (d) {
             return '<div class="ld-match-row">' + (d.photo_url ? '<img src="' + esc(photoUrl(d.photo_url)) + '" alt="">' : '<span class="ld-mini-np"></span>') +
@@ -1095,7 +1133,7 @@
               (rp.status === "open" ? '<button type="button" class="btn btn-primary btn-sm" data-report-match="' + rp.id + '" data-disc="' + d.id + '">Link match</button>' : "") + "</div>";
           }).join("") + "</div>" : "") +
           (rp.matched_disc_id ? '<p class="ld-hint">Linked to disc #' + rp.matched_disc_id + "</p>" : "") + "</div>" +
-          '<div class="ld-item-actions">' + contactButtons({ contact: rp.contact, name: rp.reporter_name, color: rp.color, brand: rp.brand, mold: rp.mold, course: rp.course, id: rp.matched_disc_id || "" }) +
+          '<div class="ld-item-actions">' + contactButtons({ contact: rp.contact, phone: rp.phone, email: rp.email, name: rp.reporter_name, color: rp.color, brand: rp.brand, mold: rp.mold, course: rp.course, id: rp.matched_disc_id || "" }) +
           (rp.status === "open" ? '<button type="button" class="btn btn-ghost btn-sm" data-report-status="closed" data-id="' + rp.id + '">Close</button>' : '<button type="button" class="btn btn-ghost btn-sm" data-report-status="open" data-id="' + rp.id + '">Reopen</button>') + "</div></article>";
       }).join("");
     }).catch(function (e) { if (!volError(e)) $("#ld-reports", root).innerHTML = msg("err", esc(e.message)); });

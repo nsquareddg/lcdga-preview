@@ -81,7 +81,7 @@
       var wit=a.witnesses.length?esc(a.witnesses.join(', ')):'<span class="muted">\u2014</span>';
       var cam=a.photos.length?' <span class="cam" title="Has photo">\uD83D\uDCF7</span>':'';
       var vid=a.video?' <a class="watch" href="'+a.video+'" target="_blank" rel="noopener">\u25B6 Watch</a>':'';
-      rows+='<tr class="rowbtn" tabindex="0" data-id="'+a.id+'"><td><b>'+esc(a.player)+'</b>'+cam+'</td><td class="num">'+(a.hole?'Hole '+a.hole:'<span class="muted">Hole ?</span>')+'</td><td>'+dash(a.layout)+(a.dist?' <span class="muted">'+esc(a.dist)+'</span>':'')+'</td><td>'+esc(a.date)+'</td><td>'+dash(a.disc)+'</td><td>'+dash(a.throw)+'</td><td class="wit">'+wit+vid+'</td><td class="view">View \u2192</td></tr>';
+      rows+='<tr class="rowbtn" tabindex="0" data-id="'+a.id+'"><td><b>'+esc(a.player)+'</b>'+cam+'</td><td class="num">'+(a.hole?'Hole '+a.hole:'<span class="muted">Hole ?</span>')+'</td><td>'+dash(a.layout)+(a.dist?' <span class="muted">'+esc(a.dist)+'</span>':'')+(a.note?'<span class="ace-note">'+esc(a.note)+'</span>':'')+'</td><td>'+esc(a.date)+'</td><td>'+dash(a.disc)+'</td><td>'+dash(a.throw)+'</td><td class="wit">'+wit+vid+'</td><td class="view">View \u2192</td></tr>';
     });
     $('#ace-table tbody').innerHTML=rows;
   }
@@ -111,7 +111,7 @@
     var links=[]; if(a.video)links.push('<a href="'+a.video+'" target="_blank" rel="noopener">\u25B6 Watch the video</a>'); if(a.src)links.push('<a href="'+a.src+'" target="_blank" rel="noopener">Original Facebook post</a>');
     openModal({photos:a.photos,alt:'Ace photo: '+a.player+(a.hole?', hole '+a.hole:''),
       pill:(a.hole?'Hole '+a.hole:'Hole not listed')+(a.layout?' \u00b7 '+a.layout:'')+(a.dist?' \u00b7 '+a.dist:''),title:a.player,
-      rows:[['Date',a.date],['Disc',a.disc||'Not listed yet'],['Throw',a.throw||'Not listed yet']],
+      rows:[['Date',a.date],['Disc',a.disc||'Not listed yet'],['Throw',a.throw||'Not listed yet']].concat(a.note?[['Note',a.note]]:[]),
       storyH:'The story',story:a.story||'No story yet.',witH:'Witnesses',wit:a.witnesses.length?a.witnesses.join(', '):'Not listed',links:links.join(' \u00b7 ')});
   }
   function openRecord(i){
