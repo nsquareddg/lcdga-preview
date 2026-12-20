@@ -3,7 +3,8 @@
      data-to        comma-separated email addresses (used while forms are not live)
      data-subject   email subject line
      data-endpoint  (optional) URL of a real backend. When set, the form POSTs there instead of opening email.
-   To go live later (e.g. a Cloudflare Worker on lcdga.org), just add data-endpoint="/api/..." to each form. */
+   To go live later (e.g. a Cloudflare Worker on lcdga.org), just add data-endpoint="/api/..." to each form.
+   Batch 12: required fields are checked here first. A blank/incomplete form shows an inline message and never opens email. */
 (function(){
   function go(u){(window.LCDGA_go||function(x){window.location.href=x})(u);}
   function fields(f){
@@ -16,9 +17,52 @@
     });
     return out;
   }
+  function labelOf(el){
+    var lab=el.closest('label'), t='';
+    if(lab){ var c=lab.cloneNode(true); Array.prototype.forEach.call(c.querySelectorAll('select,input,textarea'),function(x){c.removeChild(x);}); t=c.textContent; }
+    if(!t.trim()) t=el.getAttribute('data-label')||el.name;
+    return t.replace(/\(required\)/i,'').replace(/\(optional\)/i,'').replace(/\(e\.g\.[^)]*\)/i,'').replace(/\s+/g,' ').trim();
+  }
+  function errBox(f){
+    var b=f.querySelector('.form-err');
+    if(!b){ b=document.createElement('div'); b.className='form-err'; b.setAttribute('role','alert'); b.hidden=true;
+      var btn=f.querySelector('button[type=submit]'); if(btn) f.insertBefore(b,btn); else f.appendChild(b); }
+    return b;
+  }
+  function clearErr(el){
+    el.classList.remove('is-invalid'); el.removeAttribute('aria-invalid');
+    var f=el.form; if(!f)return;
+    var left=f.querySelectorAll('.is-invalid');
+    if(!left.length){ var b=f.querySelector('.form-err'); if(b) b.hidden=true; }
+  }
+  function validate(f){
+    var missing=[];
+    Array.prototype.forEach.call(f.querySelectorAll('[required]'),function(el){
+      var bad=!(el.value||'').trim();
+      if(el.type==='email'&&!bad) bad=!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value.trim());
+      el.classList.toggle('is-invalid',bad);
+      if(bad){ el.setAttribute('aria-invalid','true'); missing.push(el); } else el.removeAttribute('aria-invalid');
+    });
+    var b=errBox(f);
+    if(missing.length){
+      var names=missing.map(labelOf);
+      var list=names.length>1?names.slice(0,-1).join(', ')+' and '+names[names.length-1]:names[0];
+      b.textContent='Please fill in '+list+' before sending.';
+      b.hidden=false;
+      var ok=f.querySelector('.form-ok'); if(ok) ok.classList.remove('show');
+      try{ missing[0].focus({preventScroll:false}); }catch(e){ missing[0].focus(); }
+      return false;
+    }
+    b.hidden=true;
+    return true;
+  }
   Array.prototype.forEach.call(document.querySelectorAll('form.js-form'),function(f){
+    f.setAttribute('novalidate','');   // we show our own inline message instead of the browser bubble
+    f.addEventListener('input',function(e){ if(e.target.classList&&e.target.classList.contains('is-invalid')&&(e.target.value||'').trim()) clearErr(e.target); });
+    f.addEventListener('change',function(e){ if(e.target.classList&&e.target.classList.contains('is-invalid')&&(e.target.value||'').trim()) clearErr(e.target); });
     f.addEventListener('submit',function(e){
       e.preventDefault();
+      if(!validate(f)) return;
       var ok=f.querySelector('.form-ok'), data=fields(f), ep=f.getAttribute('data-endpoint');
       if(ep){
         fetch(ep,{method:'POST',body:new FormData(f)}).then(function(r){

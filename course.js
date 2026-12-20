@@ -81,7 +81,7 @@
       var wit=a.witnesses.length?esc(a.witnesses.join(', ')):'<span class="muted">\u2014</span>';
       var cam=a.photos.length?' <span class="cam" title="Has photo">\uD83D\uDCF7</span>':'';
       var vid=a.video?' <a class="watch" href="'+a.video+'" target="_blank" rel="noopener">\u25B6 Watch</a>':'';
-      rows+='<tr class="rowbtn" tabindex="0" data-id="'+a.id+'"><td><b>'+esc(a.player)+'</b>'+cam+'</td><td class="num">'+(a.hole?'Hole '+a.hole:'<span class="muted">Hole ?</span>')+'</td><td>'+dash(a.layout)+(a.dist?' <span class="muted">'+esc(a.dist)+'</span>':'')+(a.note?'<span class="ace-note">'+esc(a.note)+'</span>':'')+'</td><td>'+esc(a.date)+'</td><td>'+dash(a.disc)+'</td><td>'+dash(a.throw)+'</td><td class="wit">'+wit+vid+'</td><td class="view">View \u2192</td></tr>';
+      rows+='<tr class="rowbtn" tabindex="0" data-id="'+a.id+'"><td><b>'+esc(a.player)+'</b>'+cam+'</td><td class="num">'+(a.hole?'Hole '+a.hole:'<span class="muted">Hole ?</span>')+'</td><td>'+dash(a.layout)+(a.dist?' <span class="muted">'+esc(a.dist)+'</span>':'')+(a.note?'<span class="ace-note-pill" title="'+esc(a.note)+'">Note</span>':'')+'</td><td>'+esc(a.date)+'</td><td>'+dash(a.disc)+'</td><td>'+dash(a.throw)+'</td><td class="wit">'+wit+vid+'</td><td class="view">View \u2192</td></tr>';
     });
     $('#ace-table tbody').innerHTML=rows;
   }
@@ -313,4 +313,17 @@
     }
   })();
 
+
+  /* Batch 12: mobile-only "Swipe to see all layouts" hint above hole tables that scroll sideways */
+  (function(){
+    var wraps=[].slice.call(document.querySelectorAll('.tbl-wrap')).filter(function(w){return w.querySelector('.hole-table');});
+    if(!wraps.length)return;
+    var hints=wraps.map(function(w){
+      var h=document.createElement('p'); h.className='swipe-hint'; h.hidden=true;
+      h.innerHTML='<span aria-hidden="true">\u2194</span> Swipe to see all layouts \u2192';
+      w.parentNode.insertBefore(h,w); return h;
+    });
+    function upd(){ wraps.forEach(function(w,i){ hints[i].hidden=!(w.scrollWidth>w.clientWidth+2); }); }
+    upd(); window.addEventListener('resize',upd); window.addEventListener('load',upd);
+  })();
 })();
