@@ -1175,3 +1175,30 @@ a.sp-logo:hover{border-color:var(--sky)}
 /* Batch 10: optional ace note (e.g. layout/basket explanation) */
 .ace-note{display:block;margin-top:3px;font-size:12px;line-height:1.35;color:var(--muted);font-weight:500;max-width:260px;white-space:normal}
 .fl-format{display:inline-block;margin-left:6px;font:700 11px var(--body);letter-spacing:.04em;text-transform:uppercase;color:var(--sky-dk);background:var(--sky-50);border:1px solid #c5e3f3;border-radius:999px;padding:2px 8px;white-space:nowrap}
+
+/* ===== Batch 11: White Deer draft course page ===== */
+.wd-bg{background:radial-gradient(900px 420px at 82% 18%,rgba(45,122,79,.55) 0%,transparent 62%),radial-gradient(700px 380px at 10% 90%,rgba(1,157,224,.35) 0%,transparent 60%),linear-gradient(135deg,#0b1a2e 0%,#123a5c 55%,#1f5f45 120%)}
+.wd-art{position:absolute;inset:0;width:100%;height:100%}
+.theme-white-deer .course-hero::after{background:linear-gradient(90deg,rgba(8,20,36,.72) 0%,rgba(8,20,36,.35) 60%,rgba(8,20,36,.1) 100%),linear-gradient(0deg,rgba(8,20,36,.7) 0%,rgba(8,20,36,0) 50%)}
+.wd-hero{min-height:440px}
+.wd-badges{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.wd-draft{display:inline-flex;align-items:center;gap:6px;font:800 12px var(--body);letter-spacing:.06em;text-transform:uppercase;color:#0b1a2e;background:var(--yellow);border-radius:999px;padding:6px 12px}
+.wd-draft .i{width:13px;height:13px}
+.wd-hero .chips .pill,.wd-stat{display:inline-flex;align-items:center;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.24);color:#fff;border-radius:999px;padding:6px 13px;font:600 13.5px var(--body)}
+.wd-info-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.wd-info{display:flex;gap:14px;padding:20px;align-items:flex-start}
+.wd-info .ico,.wd-link .ico{flex-shrink:0;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--sky-50);color:var(--sky-dk)}
+.wd-info .ico .i,.wd-link .ico .i{width:20px;height:20px}
+.wd-info h3{font-size:16px;margin-bottom:4px}
+.wd-info p{color:var(--muted);font-size:14.5px}
+.wd-info p b{color:var(--navy);font-weight:600}
+.wd-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.wd-link{display:flex;gap:14px;align-items:center;padding:18px 20px;color:var(--navy);transition:transform .2s,box-shadow .2s}
+.wd-link:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.wd-link>span:nth-child(2){flex:1;min-width:0}
+.wd-link b{display:block;font:650 16px var(--display)}
+.wd-link small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.wd-link>.i{width:18px;height:18px;color:var(--muted);flex-shrink:0}
+.wd-table .hole-table{width:100%}
+@media (max-width:960px){.wd-info-grid,.wd-links{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.wd-info-grid,.wd-links{grid-template-columns:minmax(0,1fr)}.wd-hero{min-height:0}.wd-art{opacity:.6}}
