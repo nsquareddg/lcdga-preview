@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" href="assets/web/favicon.png">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="lost-discs.css">
-</head><body><div class="mock-strip">Preview of the new LCDGA website · work in progress</div>
+</head><body class="ld-page"><div class="mock-strip">Preview of the new LCDGA website · work in progress</div>
 <header class="site-header"><div class="container header-inner">
   <a class="brand" href="index.html" aria-label="LCDGA home"><img src="assets/web/lcdga-logo.png" alt="LCDGA logo"><span class="brand-text">Lycoming County<span style="font-weight:600">Disc Golf Association</span><small>Williamsport, PA area</small></span></a>
   <input class="nav-toggle" type="checkbox" id="nav-toggle"><label class="nav-btn" for="nav-toggle" aria-label="Menu"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg></label>
@@ -31,12 +31,16 @@
   <div class="eyebrow">Lost &amp; found</div>
   <h1>Lost Discs</h1>
   <p class="lead">It is common courtesy to return lost property, and that includes people’s precious misplaced disc golf discs. Each of our three courses has a lost disc drop box where found discs can be returned.</p>
-  <div class="chips" style="margin-top:20px">
+  <div class="ld-hero-actions">
+    <a class="btn btn-ghost ld-hero-btn" href="#lost-disc-log" data-ld-jump="found"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>Found Discs</a>
+    <a class="btn ld-blue-btn ld-hero-btn" href="#report" data-ld-jump="report"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>Report a Lost Disc</a>
+  </div>
+  <div class="chips" style="margin-top:16px">
     <a class="pill" href="#drop-boxes">Drop-box locations</a><a class="pill" href="#after-drop">After a disc goes in the box</a><a class="pill" href="#facebook-groups">Course Facebook groups</a>
   </div>
 </div></section>
 
-<section class="sec" id="drop-boxes" style="padding-top:40px"><div class="container">
+<section class="sec" id="drop-boxes"><div class="container">
   <div class="sec-head"><div class="eyebrow">Where to drop off</div><h2>Lost disc box locations</h2>
   <p class="lead">Found a disc? Drop it in the lost disc box at the course where you found it.</p></div>
   <div class="ldb-grid"><article class="card ldb-box" id="box-indian-park"><span class="ico"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span>
@@ -57,11 +61,11 @@
 
 <section class="sec" id="facebook-groups"><div class="container">
   <div class="sec-head"><div class="eyebrow">Spread the word</div><h2>Post about your lost disc</h2>
-  <p class="lead">Lost a disc, or found one? Post about it in that course’s Facebook group.</p></div>
+  <p class="lead">Lost a disc and it isn’t found yet? Post about it in that course’s Facebook group.</p></div>
   <div class="ld-fb-grid"><a class="ld-fb" href="https://www.facebook.com/groups/745819996052408" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg><span><b>Indian Park Facebook group</b><small>Post about your lost disc</small></span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a><a class="ld-fb" href="https://www.facebook.com/groups/272670527225" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg><span><b>Lime Bluff Facebook group</b><small>Post about your lost disc</small></span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a><a class="ld-fb" href="https://www.facebook.com/groups/397177242349536" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg><span><b>Willowan Facebook group</b><small>Post about your lost disc</small></span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a></div>
 </div></section>
 
-<section class="sec sec-soft ld-log-sec" id="lost-disc-log"><div class="container">
+<section class="sec sec-soft ld-log-sec" id="lost-disc-log"><span id="report" hidden></span><div class="container">
   <!-- Lost discs app (drop-in). data-api="demo" = in-browser demo with sample data saved in this browser (board demo).
        When going live, switch data-api to the deployed Cloudflare Worker URL (e.g. https://lcdga-lost-discs-api.<subdomain>.workers.dev).
        data-api="" shows the "coming soon" Facebook-group fallback. -->

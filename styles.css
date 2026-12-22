@@ -1233,3 +1233,111 @@ a.sp-logo:hover{border-color:var(--sky)}
 }
 /* tablets: keep the compact Note pill on one line with the layout */
 #ace-table td:nth-child(3) .ace-note-pill{white-space:nowrap}
+
+/* ===== Post-board-meeting updates (Dec 2026) ===== */
+/* 01 Courses: narrow White Deer bar + Ace/Records callout moved to the bottom of the section */
+.wd-bar{display:flex;align-items:center;gap:14px;margin-top:18px;padding:12px 18px;border:1px solid var(--line);border-radius:var(--r);background:#fff;box-shadow:var(--shadow-sm);color:inherit;text-decoration:none;transition:border-color .15s,box-shadow .15s}
+.wd-bar:hover,.wd-bar:focus-visible{border-color:#9fd6f2;box-shadow:var(--shadow)}
+.wd-ico{width:38px;height:38px;border-radius:10px;background:var(--sky-50);color:var(--sky-dk);display:grid;place-items:center;flex-shrink:0}
+.wd-ico .i{width:19px;height:19px}
+.wd-text{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.wd-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wd-title b{font:650 15.5px var(--display);letter-spacing:-.02em;color:var(--navy)}
+.wd-sub{font-size:13.5px;color:var(--muted)}
+.wd-link{display:inline-flex;align-items:center;gap:4px;font-weight:600;font-size:14px;color:var(--sky-dk);white-space:nowrap}
+.wd-link .i{width:15px;height:15px}
+#courses .ace-callout{margin:16px 0 0}
+@media (max-width:640px){.wd-bar{flex-wrap:wrap;padding:12px 14px;gap:10px 12px}.wd-text{flex-basis:calc(100% - 52px)}.wd-link{margin-left:50px}}
+/* 02 By the numbers: condensed */
+.numbers{padding:56px 0}
+.numbers .sec-head{margin-bottom:24px}
+.numbers .sec-head h2{margin-bottom:8px}
+.numbers .nstat.big{padding:18px 22px}
+.numbers .nc-pair{margin-top:6px}
+.numbers .nstat b{font-size:clamp(30px,3vw,40px)}
+.num-mini{margin-top:12px;padding:10px 16px}
+.num-foot{margin-top:10px}
+@media (max-width:760px){.numbers{padding:44px 0}.numbers .sec-head{margin-bottom:20px}.numbers .nstat.big{padding:14px 16px}}
+/* 03 Leagues: links in the fee strip + Putting League card */
+.ns-links{display:inline-flex;flex-wrap:wrap;gap:4px 14px;margin-left:4px}
+.ns-links a{display:inline-flex;align-items:center;gap:3px;font-weight:600}
+.ns-links a .i{width:14px;height:14px}
+.putting-league{display:flex;gap:16px;align-items:flex-start;margin-top:18px;padding:20px 22px;border-color:#c5e3f3;background:linear-gradient(100deg,var(--sky-50),#fff)}
+.putting-league .ico{background:#fff;color:var(--sky-dk);flex-shrink:0}
+.pl-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.pl-head h3{font-size:20px;font-weight:650;letter-spacing:-.025em;color:var(--navy)}
+.pl-text p{font-size:14.5px;color:var(--muted)}
+.pill-soon{background:var(--yellow-50);color:#625c00;border-color:#efe98a}
+@media (max-width:640px){.putting-league{padding:16px;gap:12px}}
+/* 04 Tournaments: slim homepage lists */
+.slim-list{list-style:none;padding:0;margin:0;border:1px solid var(--line);border-radius:var(--r);background:#fff;overflow:hidden}
+.slim-list li{display:grid;grid-template-columns:230px minmax(0,1.4fr) minmax(0,1.3fr) minmax(0,1fr);gap:12px;align-items:center;padding:9px 18px;border-top:1px solid var(--line);font-size:14px}
+.slim-list li:first-child{border-top:0}
+.sl-when{font-size:13px;font-weight:600;color:var(--sky-dk)}
+.sl-name{font:650 15px/1.3 var(--display);color:var(--navy);letter-spacing:-.02em}
+.sl-tags{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center}
+.sl-where{font-size:13px;color:var(--muted)}
+.fl-unconf{display:inline-block;font:700 11px var(--body);letter-spacing:.04em;text-transform:uppercase;color:#7a5a00;background:#fff7e0;border:1px solid #f1dfa6;border-radius:999px;padding:2px 8px}
+.fl-done{display:inline-flex;align-items:center;gap:3px;font:700 11px var(--body);letter-spacing:.04em;text-transform:uppercase;color:var(--green);background:var(--green-50);border:1px solid #c5e8d3;border-radius:999px;padding:2px 8px}
+.fl-done .i{width:12px;height:12px}
+.pill-unconf{background:#fff7e0;color:#7a5a00;border-color:#f1dfa6}
+.tour-cta{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:18px;padding:14px 18px;border:1px dashed #c5e3f3;border-radius:var(--r);background:var(--sky-50)}
+.tour-cta p{font-size:14.5px;color:var(--muted)}
+@media (max-width:860px){.slim-list li{grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:9px 14px}.sl-when{grid-column:1}.sl-name{grid-column:1}.sl-tags{grid-column:2;grid-row:1/3;justify-content:flex-end;max-width:170px}.sl-where{grid-column:1}}
+@media (max-width:640px){.tour-cta .btn{width:100%}}
+/* 05 Report: attach photos */
+.file-field{margin:4px 0 14px}
+.file-label{display:block;font-size:13.5px;font-weight:600;color:var(--navy);margin-bottom:6px}
+.file-label small{font-weight:500;color:var(--faint)}
+.file-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.file-input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0)}
+.file-btn{cursor:pointer;height:40px}
+.file-input:focus-visible+.file-names,.file-btn:has(+ .file-input:focus-visible){outline:3px solid var(--sky);outline-offset:2px}
+.file-names{font-size:13.5px;color:var(--faint);min-width:0;overflow-wrap:anywhere}
+.file-names.has-files{color:var(--navy);font-weight:600}
+.file-field .form-hint{margin-top:8px}
+/* 06 Get involved: membership note */
+.mem-note{font-size:13px;color:#b8c8d9;margin:-2px 0 16px;font-style:italic}
+#membership{scroll-margin-top:calc(var(--header-h) + 20px)}
+/* course pages: Lost disc box right under the Thank you card */
+#overview .ld-callout-wrap{margin-top:14px}
+
+/* ===== Course-page updates after the board meeting (Dec 21, 2026) ===== */
+.sec-title-row{display:flex;align-items:center;justify-content:space-between;gap:12px 18px;flex-wrap:wrap;margin-bottom:12px}
+.sec-title-row h2{margin-bottom:0}
+.sec-title-row .btn .i{width:16px;height:16px}
+#ace-form{scroll-margin-top:calc(var(--header-h) + 70px)}
+.course-leagues{display:flex;gap:16px;align-items:flex-start;padding:22px 24px}
+.course-leagues .ico{flex-shrink:0}
+.cl-text p{font-size:15px;color:var(--muted)}
+.cl-text p a{font-weight:600}
+.cl-text p a .i{width:13px;height:13px;display:inline-block;vertical-align:-1px}
+.cl-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.tour-more{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;margin-top:14px;font-size:14.5px;color:var(--muted)}
+.rec-intro{max-width:820px;margin:-4px 0 22px}
+.rec-intro p+p{margin-top:12px}
+.rec-fun-note{margin:32px 0 0;font-size:14px;color:var(--muted);max-width:820px}
+@media (max-width:640px){.course-leagues{flex-direction:column;padding:18px}.sec-title-row .btn{width:100%}.tour-more .btn{width:100%;justify-content:center}}
+
+/* ===== White Deer hero photo (Dec 21, 2026) ===== */
+.wd-bg{background:#0b1a2e}
+.wd-hero .hero-bg img{object-position:58% 52%}
+/* same dark bottom-up overlay as the other course heroes, plus a light left shade for text */
+.theme-white-deer .course-hero::after{background:linear-gradient(90deg,rgba(8,20,36,.55) 0%,rgba(8,20,36,.2) 55%,rgba(8,20,36,0) 100%),linear-gradient(0deg,rgba(8,20,36,.94) 0%,rgba(8,20,36,.55) 48%,rgba(8,20,36,.25) 100%)}
+.wd-hero{min-height:480px}
+.wd-credit{bottom:66px;font-size:11.5px;opacity:.92;max-width:calc(100% - 48px)}
+@media (max-width:640px){.wd-hero{min-height:0}.wd-hero .hero-bg img{object-position:62% 45%}
+  .wd-credit{right:16px;bottom:62px;font-size:10.5px;padding:5px 9px;max-width:calc(100% - 32px);text-align:left;line-height:1.3;border-radius:12px}}
+
+/* ===== Batch 16: Lost Discs page — hero buttons + tighter section spacing (Dec 22, 2026) ===== */
+.ld-page .sec{padding:32px 0}
+.ld-page .sec-head{margin-bottom:28px}
+.ld-page #lost-disc-log,.ld-page #lost-discs-app{scroll-margin-top:calc(var(--header-h) + 12px)}
+.ld-hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.ld-hero-btn{height:48px;padding:0 22px;font-size:15px;font-weight:700}
+.ld-hero-btn.btn-ghost{background:#fff;border-color:var(--line-2);color:var(--navy)}
+.ld-hero-btn.btn-ghost:hover{border-color:var(--navy)}
+.ld-blue-btn{background:#0077b6;color:#fff;border-color:#0077b6;font-weight:700;box-shadow:0 2px 6px rgba(0,119,182,.28)}
+.ld-blue-btn:hover,.ld-blue-btn:focus-visible{background:#005f91;border-color:#005f91;color:#fff}
+@media (max-width:640px){.ld-page .sec{padding:24px 0}.ld-page .sec-head{margin-bottom:20px}
+  .ld-hero-actions{gap:10px;margin-top:20px}.ld-hero-btn{flex:1 1 160px;padding:0 14px}}

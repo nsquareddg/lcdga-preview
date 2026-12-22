@@ -247,3 +247,8 @@
 .ld-vol-link{background:#c82333;color:#fff;font-weight:700;border-radius:999px;padding:8px 14px}
 .ld-vol-link:hover,.ld-vol-link:focus-visible{background:#a71d2a;color:#fff}
 .ld-req{color:#c82333;font-weight:700}
+
+/* Batch 16: blue "Report a lost disc" tab so it stands out next to the red Volunteer link */
+.ld-toolbar .ld-tab[data-view="report"]{background:#0077b6;color:#fff;font-weight:700;box-shadow:0 1px 3px rgba(0,119,182,.35)}
+.ld-toolbar .ld-tab[data-view="report"]:hover,.ld-toolbar .ld-tab[data-view="report"]:focus-visible{background:#005f91;color:#fff}
+.ld-toolbar .ld-tab[data-view="report"][aria-selected="true"]{background:#005f91;color:#fff;box-shadow:0 0 0 3px rgba(0,119,182,.28)}

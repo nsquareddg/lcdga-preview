@@ -203,7 +203,7 @@
   function demoInitials(name) { return demoStr(name, 80).split(/\s+/).map(function (p) { return p.replace(/[^A-Za-z]/g, "")[0] || ""; }).join("").toLowerCase(); }
   function demoAge(d) {
     var age = Math.max(0, demoDays(d.found_date, todayLocal()));
-    return { age_days: age, overdue: ["logged", "contacted", "claimed"].indexOf(d.status) >= 0 && age >= 60 };
+    return { age_days: age, overdue: ["logged", "contacted", "claimed"].indexOf(d.status) >= 0 && age >= 90 };
   }
   function demoClone(o) { return JSON.parse(JSON.stringify(o)); }
   function demoPublic(d) {
@@ -295,7 +295,7 @@
               return qi2.length >= 2 && qi2.length <= 4 && ini.indexOf(qi2) === 0;
             });
           }
-          out = { ok: true, discs: rows.map(demoPublic), colors: colors, unclaimed_days: 60 };
+          out = { ok: true, discs: rows.map(demoPublic), colors: colors, unclaimed_days: 90 };
         }
         else if (method === "POST" && p === "/api/claims") {
           if (demoStr(F.website, 10)) out = { ok: true, id: 0 };
@@ -355,7 +355,7 @@
                 var o = demoBoard(x); o.pending_claims = s.claims.filter(function (c) { return c.disc_id === x.id && c.status === "pending"; }).length; return o; }),
               counts: counts, overdue_count: inCourse.filter(function (x) { return demoAge(x).overdue; }).length,
               pending_claims: s.claims.filter(function (c) { return c.status === "pending"; }).length,
-              open_reports: s.reports.filter(function (r) { return r.status === "open"; }).length, unclaimed_days: 60 };
+              open_reports: s.reports.filter(function (r) { return r.status === "open"; }).length, unclaimed_days: 90 };
           }
           else if (sub === "/discs" && method === "POST") {
             var nc = demoStr(F.course, 20);
@@ -987,7 +987,7 @@
     b.innerHTML = '<div style="display:grid;gap:14px"><div class="ld-stats" id="ld-stats"></div>' +
       '<div class="card ld-filters" style="grid-template-columns:1fr 1fr auto"><select id="ld-lf-status" aria-label="Status"><option value="">All statuses</option>' +
       Object.keys(STATUS).map(function (s) { return '<option value="' + s + '"' + (state.vol.status === s ? " selected" : "") + ">" + STATUS[s] + "</option>"; }).join("") +
-      '<option value="overdue"' + (state.vol.status === "overdue" ? " selected" : "") + ">60+ days, still open</option></select>" +
+      '<option value="overdue"' + (state.vol.status === "overdue" ? " selected" : "") + ">90+ days, still open</option></select>" +
       '<select id="ld-lf-course" aria-label="Course">' + courseOptions(state.vol.course, "All courses") + "</select>" +
       '<button type="button" class="btn btn-ghost btn-sm" id="ld-refresh">' + ic("refresh") + "Refresh</button></div>" +
       '<div class="ld-log" id="ld-log"><div class="ld-loading">Loading log…</div></div></div>';
@@ -1010,7 +1010,7 @@
         var c = d.counts || {};
         st.innerHTML = Object.keys(STATUS).map(function (s) {
           return '<button type="button" class="ld-stat" data-stat="' + s + '" aria-pressed="' + (state.vol.status === s) + '"><b>' + (c[s] || 0) + "</b><span>" + STATUS[s] + "</span></button>";
-        }).join("") + '<button type="button" class="ld-stat ld-alert" data-stat="overdue" aria-pressed="' + (state.vol.status === "overdue") + '"><b>' + (d.overdue_count || 0) + "</b><span>" + (d.unclaimed_days || 60) + "+ days open</span></button>";
+        }).join("") + '<button type="button" class="ld-stat ld-alert" data-stat="overdue" aria-pressed="' + (state.vol.status === "overdue") + '"><b>' + (d.overdue_count || 0) + "</b><span>" + (d.unclaimed_days || 90) + "+ days open</span></button>";
       }
       drawLog(list);
     }).catch(function (e) { if (!volError(e)) { var l = $("#ld-log", root); if (l) l.innerHTML = msg("err", esc(e.message)); } });
@@ -1209,6 +1209,14 @@
 
   // Shared with board-portal.html (same localStorage key).
   window.LCDGALostDiscsDemo = { KEY: DEMO_KEY, get: demoLoad, reset: demoReset, seed: demoSeed };
+
+  // Batch 16: hero "Found Discs" / "Report a Lost Disc" buttons jump down to the found-discs app.
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("[data-ld-jump]");
+    if (!a || !root || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+    e.preventDefault();
+    setView(a.getAttribute("data-ld-jump") === "report" ? "report" : "found");
+  });
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();

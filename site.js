@@ -87,3 +87,16 @@
   var sel=document.querySelector('#report-form [name=course]'); if(!sel)return;
   for(var i=0;i<sel.options.length;i++){ if(sel.options[i].text===want){ sel.selectedIndex=i; break; } }
 })();
+
+/* Photo pickers (Report / Suggest, Submit your ace) show the names of the chosen photos */
+(function(){
+  Array.prototype.forEach.call(document.querySelectorAll('input[type=file][id$="-photos"]'),function(inp){
+    var out=document.getElementById(inp.id+'-names'); if(!out)return;
+    inp.addEventListener('change',function(){
+      var names=Array.prototype.map.call(inp.files||[],function(f){return f.name;});
+      var word=names.length===1?'photo':'photos';
+      out.textContent=names.length?names.length+' '+word+': '+names.join(', '):(inp.id==='report-photos'?'No photos selected':'No photo selected');
+      out.classList.toggle('has-files',names.length>0);
+    });
+  });
+})();
